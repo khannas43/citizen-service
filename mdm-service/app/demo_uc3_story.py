@@ -147,6 +147,10 @@ def _row_for(cur, key, pid):
     if key == "sarojini":
         cur.execute("SELECT 1 FROM mdm.proposal WHERE kind='NOTIFY_SPOUSE' AND status='APPROVED' AND detail->>'spouse_id'=%s", (str(pid),))
         if cur.fetchone():
+            cur.execute("SELECT decided_by FROM mdm.proposal WHERE kind='START_FAMILY_PENSION' AND status='APPROVED' AND detail->>'spouse_id'=%s ORDER BY id DESC LIMIT 1", (str(pid),))
+            fp = cur.fetchone()
+            if fp:
+                return "CONFIRMED", f"Family pension approved to start. Approved by {fp['decided_by']}. The pension department acts on its notice.", None
             return "IDENTIFIED", "Husband was a pensioner and has died. May be eligible for family pension. An officer will contact her. Nothing is changed automatically.", None
         return None
     if life == "DECEASED":
@@ -214,7 +218,7 @@ def after_decision(cur, pr: dict, actor: str) -> None:
         if not pid:
             return
         sync_pid = pid
-        if kind == "NOTIFY_SPOUSE":
+        if kind in ("NOTIFY_SPOUSE", "START_FAMILY_PENSION"):
             sync_pid = (pr.get("detail") or {}).get("spouse_id") or pid
         cur.execute("SELECT 1 FROM mdm.source_record WHERE person_id = ANY(%s) AND source_rid LIKE %s LIMIT 1", ([pid, sync_pid], PREFIX + "%"))
         if not cur.fetchone():

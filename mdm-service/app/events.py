@@ -339,11 +339,13 @@ def _death_followups(cur, person_id: int, event_id: int, parent_id: int, d: dict
         made += 1
 
     nominee = None
+    had_pension = False
     for r in rows:
         pl = r.get("payload") or {}
         if r["source"] == "pds_view" and pl.get("member_status") == "ACTIVE":
             add("MARK_DECEASED_PDS", SYS["pds"], f"Mark {name} as deceased on ration card {r['ration_card']}", {"record_id": r["id"], "ration_card": r["ration_card"]})
         elif r["source"] == "pension_batch" and pl.get("status") == "ACTIVE":
+            had_pension = True
             nominee = pl.get("nominee_name") or nominee
             due = _d(pl.get("next_payment_on"))
             urgent = bool(due and dod and due >= dod)
@@ -364,6 +366,8 @@ def _death_followups(cur, person_id: int, event_id: int, parent_id: int, d: dict
     spouses = [s for s in cur.fetchall() if s["life_status"] != "DECEASED"]
     for s in spouses:
         add("NOTIFY_SPOUSE", SYS["pension"], f"Contact {s['name']} (spouse) about eligibility for family pension or widow assistance", {"spouse_id": s["id"]})
+        if had_pension:                                       # a family pension can only follow a pension that was being paid; it starts only on an officer's approval, with a reason
+            add("START_FAMILY_PENSION", SYS["pension"], f"Start the family pension for {s['name']} (spouse of {name}), once an officer is satisfied she is eligible", {"spouse_id": s["id"]})
     if not spouses:
         if nominee:
             add("NOTIFY_NOMINEE", SYS["pension"], f"No spouse on record. Contact the nominee on the pension file: {nominee}", {"nominee": nominee})
@@ -517,7 +521,7 @@ def decide_proposal(cur, prop_id: int, decision: str, chosen: dict, actor: str, 
         audit_detail["batch_id"] = batch_id
     audit.write(cur, actor, f"PROPOSAL_{status}", f"proposal:{prop_id}", audit_detail)
     out["status"] = status
-    if decision == "APPROVE" and pr["kind"] in ("CONFIRM_DEATH", "STOP_PENSION", "NOTIFY_SPOUSE"):
+    if decision == "APPROVE" and pr["kind"] in ("CONFIRM_DEATH", "STOP_PENSION", "NOTIFY_SPOUSE", "START_FAMILY_PENSION"):
         from . import demo_uc3_story                         # UC3: tell the surviving spouse (read-only notice) and keep the beneficiary note in step; never raises
         demo_uc3_story.after_decision(cur, dict(pr, person_id=out.get("person_id") or pr.get("person_id")), actor)
     if decision == "APPROVE" and pr["kind"] == "RENEW_CERTIFICATE":

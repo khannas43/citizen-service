@@ -708,7 +708,7 @@ export default function ApprovalDetail() {
       {detail.kind === 'DEATH_NOTICE' && (
         <>
           <h1 className="section-heading">{t('approvals.death.title')}</h1>
-          <p>{t(`approvals.death.body.${detail.stage === 'STOP_APPROVED' ? 'STOP_APPROVED' : 'CONTACTED'}`, { name: detail.deceased_name || t('approvals.death.someone') })}</p>
+          <p>{t(`approvals.death.body.${['STOP_APPROVED', 'FAMILY_PENSION_APPROVED'].includes(detail.stage) ? detail.stage : 'CONTACTED'}`, { name: detail.deceased_name || t('approvals.death.someone') })}</p>
           <p className="muted">{t('approvals.death.note')}</p>
           <p className="muted small">{t('approvals.invite.invitedOn')}: {fmtDate(detail.asked_at, i18n.language)}</p>
         </>

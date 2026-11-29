@@ -17,7 +17,7 @@ const KIND_NAMES = tObj({
   CONFIRM_DEATH: 'Confirm a death', MARK_DECEASED_PDS: 'Mark deceased on a ration card', STOP_PENSION: 'Stop a pension',
   CLOSE_SCHOLARSHIP: 'Close a scholarship', CONFIRM_MARRIAGE: 'Confirm a marriage', ADD_TO_RATION_CARD: 'Add a child to a ration card',
   REVIEW_PARENTS: 'Confirm a parent match',
-  NOTIFY_SPOUSE: 'Contact a spouse', NOTIFY_NOMINEE: 'Contact a nominee', FLAG_LAND_SUCCESSION: 'Flag land succession', FLAG_CONNECTION: 'Flag an electricity connection',
+  NOTIFY_SPOUSE: 'Contact a spouse', START_FAMILY_PENSION: 'Start a family pension', NOTIFY_NOMINEE: 'Contact a nominee', FLAG_LAND_SUCCESSION: 'Flag land succession', FLAG_CONNECTION: 'Flag an electricity connection',
 })
 
 export const show = (key, v) => {

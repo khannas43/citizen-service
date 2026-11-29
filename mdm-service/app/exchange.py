@@ -90,7 +90,7 @@ DEFAULTS = {
     # UC1: a single candidate this far below the automatic score (or closer) is "probably the same person" (LINK_NEAR).
     "link_near_margin": 0.06,
 }
-SENSITIVE_ALWAYS = {"REFER_UNDERAGE", "SETTLE_SOURCE_CONFLICT", "REVIEW_DUPLICATE_BENEFIT", "SETTLE_HOUSEHOLD_CONFLICT"}            # always needs a reason, whatever the policy list says
+SENSITIVE_ALWAYS = {"START_FAMILY_PENSION", "REFER_UNDERAGE", "SETTLE_SOURCE_CONFLICT", "REVIEW_DUPLICATE_BENEFIT", "SETTLE_HOUSEHOLD_CONFLICT"}            # always needs a reason, whatever the policy list says
 POLICY_TEXT = {
     "min_marriage_age": "Legal minimum age at marriage, by gender. A record below it goes to an authorised officer; nothing is reported elsewhere.",
     "adult_age": "Age at which a guardian's consent ends and the individual must give their own.",

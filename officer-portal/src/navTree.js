@@ -76,7 +76,7 @@ export const DEMO_JOURNEYS = [
     steps: [
       { label: 'The pensioner and his household today', who: 'Officer', to: '/beneficiaries' },
       { label: 'A death is registered: the system proposes, nobody is marked deceased', who: 'Officer', to: '/dx/approvals', run: '3.2' },
-      { label: 'Confirm who it is with a reason: four follow-ups appear', who: 'Officer', to: '/dx/approvals' },
+      { label: 'Confirm who it is with a reason: five follow-ups appear', who: 'Officer', to: '/dx/approvals' },
       { label: 'The pension stop needs a reason', who: 'Officer', to: '/dx/approvals' },
       { label: 'The pension department gets its notice', who: 'Officer', to: '/dx/notices' },
       { label: 'The widow sees only what was approved', who: 'Sarojini', to: 'approvals', citizen: true },

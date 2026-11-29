@@ -687,6 +687,7 @@ def s_3_1(k: Kit):
     fups = k.q("SELECT kind, status, system FROM mdm.proposal WHERE parent_id=%s ORDER BY id", cd[0]["id"])
     kinds = {f["kind"] for f in fups}
     k.ok("STOP_PENSION" in kinds and "NOTIFY_SPOUSE" in kinds, "The spouse is linked and pension and household proposals follow", kinds=sorted(kinds))
+    k.ok("START_FAMILY_PENSION" in kinds, "A family pension for the spouse is proposed too, and waits for an officer", kinds=sorted(kinds))
     k.ok(all(f["status"] == "PROPOSED" for f in fups), "Every follow-up waits for an authorised officer")
     k.ok(_pension_status(k, fx["person_id"]) == "ACTIVE", "Nothing changed in any source system: the pension is still active in the department's own record")
     k.ok(k.person(fx["person_id"])["life_status"] == "DECEASED", "The master record shows the death only after confirmation")
@@ -712,6 +713,13 @@ def s_3_3(k: Kit):
     k.ok(nt and nt["statutory"] and nt["outcome"] is None and nt["rule"].get("key") == "STOP_PENSION",
          "The pension department has a notice to acknowledge, with the response time set for pension stops", rule=nt and nt["rule"])
     k.ok(_pension_status(k, fx["person_id"]) == "ACTIVE", "This build issues the instruction but does not edit the department's record; the department acts on it")
+    fam = k.one("SELECT id FROM mdm.proposal WHERE parent_id=%s AND kind='START_FAMILY_PENSION'", cd[0]["id"])
+    if fam:
+        why2 = k.refused(events.decide_proposal, k.cur, fam["id"], "APPROVE", {}, ACTOR, "")
+        k.ok(why2 and "reason" in why2, "Starting a family pension is refused without a recorded reason", reason=why2)
+        events.decide_proposal(k.cur, fam["id"], "APPROVE", {}, ACTOR, "Eligibility checked against the pension file")
+        n2 = k.one("SELECT statutory, outcome FROM mdm.dept_response WHERE source='PROPOSAL' AND ref_id=%s", fam["id"])
+        k.ok(bool(n2) and n2["outcome"] is None, "With a reason, the pension department gets a notice to start the family pension; its own record is not edited")
     from . import auth
     k.info("Approving is limited to these roles in the API", roles=sorted(auth.WRITE_ROLES))
 

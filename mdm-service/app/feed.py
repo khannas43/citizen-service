@@ -33,7 +33,7 @@ PROPOSAL_DEPT = {"Civil supplies (PDS)": "pds", "Social security / pension MIS":
 # proposals that are for people at the platform, not for a department
 INTERNAL_KINDS = {"CONFIRM_DEATH", "CONFIRM_MARRIAGE", "REVIEW_PARENTS", "REVIEW_NEXT_OF_KIN", "REFER_UNDERAGE", "REVIEW_DEPARTMENT_REJECTION", "NOTE_NEW_NAME"}
 USE_KEYS = {"CONSENT_WITHDRAWN": "A withdrawn consent (the department is told to stop using the data)", "STOP_PENSION": "Stop a pension after a death",
-            "MARK_DECEASED_PDS": "Mark a person deceased on a ration card", "NOTIFY_SPOUSE": "Tell a spouse about family pension",
+            "MARK_DECEASED_PDS": "Mark a person deceased on a ration card", "NOTIFY_SPOUSE": "Tell a spouse about family pension", "START_FAMILY_PENSION": "Start a family pension for a spouse",
             "NOTIFY_NOMINEE": "Tell a pension nominee", "CLOSE_SCHOLARSHIP": "Close a scholarship record",
             "FLAG_LAND_SUCCESSION": "Note a death against land records", "FLAG_CONNECTION": "Ask a household to transfer an electricity connection",
             "ADD_TO_RATION_CARD": "Add a person to a ration card", "REQUEST_IDENTITY_REFERENCE": "Issue an identity reference",

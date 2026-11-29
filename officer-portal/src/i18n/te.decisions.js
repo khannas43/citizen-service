@@ -323,6 +323,7 @@ export default {
   "Confirm a marriage": "వివాహాన్ని నిర్ధారించడం",
   "Add a child to a ration card": "రేషన్ కార్డులో బిడ్డను చేర్చడం",
   "Contact a spouse": "జీవిత భాగస్వామిని సంప్రదించడం",
+  "Start a family pension": "కుటుంబ పింఛను ప్రారంభించడం",
   "Contact a nominee": "నామినీని సంప్రదించడం",
   "Flag land succession": "భూ వారసత్వాన్ని గుర్తించడం",
   "Flag an electricity connection": "విద్యుత్ కనెక్షన్‌ను గుర్తించడం",

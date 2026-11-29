@@ -14,7 +14,7 @@ from app.exchange import Refused
 
 PREFIX = story.PREFIX
 LOGIN = story.LOGIN_WIDOW
-FOLLOW = ("STOP_PENSION", "MARK_DECEASED_PDS", "FLAG_LAND_SUCCESSION", "NOTIFY_SPOUSE")
+FOLLOW = ("STOP_PENSION", "MARK_DECEASED_PDS", "FLAG_LAND_SUCCESSION", "NOTIFY_SPOUSE", "START_FAMILY_PENSION")
 
 
 def _has_schema(cur, name: str) -> bool:
@@ -133,6 +133,22 @@ def test_plant_live_confirm_followups_notice_clear():
         sar_ben = _ben(cur, story.PEOPLE["sarojini"][3])
         if sar_ben:
             assert sar_ben["status"] == "IDENTIFIED"
+
+        # The widow's family pension starts only when an officer approves it, with a reason.
+        cur.execute("SELECT id FROM mdm.proposal WHERE parent_id=%s AND kind='START_FAMILY_PENSION' AND status='PROPOSED'", (cd["id"],))
+        fam = cur.fetchone()
+        assert fam, "expected a Start the family pension proposal"
+        try:
+            events.decide_proposal(cur, fam["id"], "APPROVE", {}, "test-officer", "")
+            raise AssertionError("a family pension needs a reason")
+        except Refused:
+            pass
+        events.decide_proposal(cur, fam["id"], "APPROVE", {}, "test-officer", "Eligibility checked against the pension file")
+        start = [i for i in citizen.list_approvals(cur, LOGIN)["items"] if i.get("kind") == "DEATH_NOTICE"][0]
+        assert start["stage"] == "FAMILY_PENSION_APPROVED"
+        sar_ben = _ben(cur, story.PEOPLE["sarojini"][3])
+        if sar_ben:
+            assert sar_ben["status"] == "CONFIRMED"
 
         cleared = story.clear(cur)
         assert cleared["people"] >= 1

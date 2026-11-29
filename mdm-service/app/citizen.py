@@ -386,6 +386,9 @@ def _shape_death_notice(cur, r: dict, pid: int) -> dict:
         cur.execute("SELECT 1 FROM mdm.proposal WHERE person_id=%s AND kind='STOP_PENSION' AND status='APPROVED' LIMIT 1", (d["id"],))
         if cur.fetchone():
             stage = "STOP_APPROVED"
+        cur.execute("SELECT 1 FROM mdm.proposal WHERE person_id=%s AND kind='START_FAMILY_PENSION' AND status='APPROVED' AND detail->>'spouse_id'=%s LIMIT 1", (d["id"], str(pid)))
+        if cur.fetchone():
+            stage = "FAMILY_PENSION_APPROVED"
     return {"key": f"death-{r['id']}", "kind": "DEATH_NOTICE", "status": "INFO", "can_answer": False, "asked_at": r["created_at"], "respond_by": None,
             "notice_id": r["id"], "stage": stage, "deceased_name": d.get("name")}
 

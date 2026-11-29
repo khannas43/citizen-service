@@ -1432,7 +1432,8 @@
       "someone": "your family member",
       "body": {
         "CONTACTED": "A death has been registered for {{name}} and an officer has confirmed it. We are sorry for your loss. An officer will contact you about family pension or other help you may be eligible for.",
-        "STOP_APPROVED": "A death has been registered for {{name}} and an officer has confirmed it. The pension in their name has been approved to stop. We are sorry for your loss. An officer will contact you about family pension or other help you may be eligible for."
+        "STOP_APPROVED": "A death has been registered for {{name}} and an officer has confirmed it. The pension in their name has been approved to stop. We are sorry for your loss. An officer will contact you about family pension or other help you may be eligible for.",
+        "FAMILY_PENSION_APPROVED": "A death has been registered for {{name}} and an officer has confirmed it. The pension in their name has been approved to stop, and a family pension for you has been approved to start. We are sorry for your loss. An officer will contact you to complete it."
       },
       "note": "This is only a notice. Nothing has been applied to you automatically, and you do not need to do anything now. If any detail here is wrong, tell the officer who contacts you or visit your nearest help centre."
     }
