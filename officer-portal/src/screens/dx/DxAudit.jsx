@@ -78,10 +78,12 @@ export default function DxAudit() {
             <li>{tr('After undoing it:')} <strong>{demo.after_rollback.ok ? tr('intact') : tr('broken')}</strong></li>
           </ol>
         )}
+        {demo && <p className="dxk-muted">{tr('Entry {edited_seq} is a number in the # column of the log. The test picks an entry near the middle, edits it for a moment, and the check shows where the chain breaks. Then the change is undone.', { edited_seq: demo.edited_seq })}</p>}
       </Card>
       <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `Entry ${open.seq}` : ''} subtitle={open ? open.action.replace(/_/g, ' ').toLowerCase() : ''}>
         {open && <>
-          <Facts items={[['When', fmtTime(open.ts)], ['Who', open.actor], ['About', open.subject], ['Fingerprint', <span key="h" className="dx-mono">{open.hash}…</span>]]} />
+          <Facts items={[['When', fmtTime(open.ts)], ['Who', open.actor], ['About', open.subject], ['Fingerprint', <span key="h" className="dx-mono">{open.hash}…</span>], ['Previous fingerprint', <span key="p" className="dx-mono">{open.prev_hash}…</span>]]} />
+          <p className="dxk-muted">{tr('The fingerprint is made from this entry\'s content and the fingerprint of the entry before it. Change a past entry and its fingerprint no longer matches, so the check points at that entry.')}</p>
           <h3 className="dxk-h3">{tr('Detail')}</h3>
           <pre className="dxk-pre">{JSON.stringify(open.detail, null, 2)}</pre>
         </>}

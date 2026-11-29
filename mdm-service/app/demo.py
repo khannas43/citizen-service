@@ -731,7 +731,7 @@ def s_3_9(k: Kit):
     k.ok(not k.proposals(res["event_id"]), "No proposal is raised")
     ev = k.one("SELECT note FROM mdm.event WHERE id=%s", res["event_id"])
     k.ok("does not mean the person is alive" in ev["note"], "The note says a missing match does not mean the person is alive", note=ev["note"])
-    a = k.ask("pension", "PENSION_ELIGIBILITY", "DEATH_REGISTERED", {}, token="IDR-DEMO-NOBODY")
+    a = k.ask("pension", "PENSION_ELIGIBILITY", "DEATH_REGISTERED", {}, token="IDR-4F8A2C91D7B3")
     k.ok(a["outcome"] == "NO_RECORD", "A query about an unknown person answers 'no record', which is not 'no'", message=a.get("message"))
     fx = death_fixture(k, spouse=None)
     r2, cd = _death(k, fx, place="Maharashtra")

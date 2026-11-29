@@ -242,3 +242,23 @@ th[aria-sort] .dxk-sortbtn span { color: var(--color-accent, #e8650a); }
 
 .dxk-head-titles.grow { flex: 1; min-width: 0; container-type: inline-size; }
 .dxk-sub.wide { max-width: none; white-space: nowrap; font-size: clamp(0.62rem, 1.05cqw, 0.9rem); }
+
+/* a subtitle that runs the full width of the page, wrapping only when it must */
+.dxk-sub.full { max-width: none; }
+.dxk-head-main:has(.dxk-head-titles.full) { flex: 1 1 100%; }
+
+/* Verification page */
+.dxv-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }
+.dxv-step { display: flex; gap: 0.7rem; align-items: flex-start; background: var(--color-surface, #fff); border: 1px solid var(--color-border, #dde3ee); border-radius: 10px; padding: 0.8rem 0.95rem; box-shadow: var(--shadow-sm, 0 1px 3px rgba(27, 60, 116, 0.08)); }
+.dxv-badge { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--color-primary, #1b3c74); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem; }
+.dxv-step strong { display: block; font-size: 0.92rem; color: var(--color-text-primary, #1a2340); }
+.dxv-step .dxv-t { display: block; margin-top: 0.1rem; font-size: 0.82rem; color: var(--color-text-secondary, #4a5568); line-height: 1.4; }
+.dxv-section { display: flex; align-items: center; gap: 0.55rem; margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--color-primary, #1b3c74); }
+.dxv-section .dxv-badge { width: 1.45rem; height: 1.45rem; font-size: 0.78rem; }
+.dxv-examples { display: flex; gap: 0.5rem 0.75rem; align-items: center; flex-wrap: wrap; padding: 0.6rem 0.8rem; background: var(--color-primary-pale, #edf2fb); border-radius: 8px; font-size: 0.84rem; }
+.dxv-examples strong { color: var(--color-primary, #1b3c74); }
+.dxv-note { margin: 0; font-size: 0.82rem; color: var(--color-text-muted, #6b7385); }
+.dxv-legend { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.dxv-legend li { display: grid; grid-template-columns: minmax(150px, 200px) 1fr; gap: 0.75rem; align-items: start; font-size: 0.85rem; line-height: 1.45; color: var(--color-text-secondary, #4a5568); }
+.dxv-meaning { margin: 0.7rem 0 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--color-primary-pale, #edf2fb); font-size: 0.88rem; line-height: 1.45; }
+@media (max-width: 900px) { .dxv-steps { grid-template-columns: 1fr; } .dxv-legend li { grid-template-columns: 1fr; gap: 0.2rem; } }

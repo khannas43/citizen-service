@@ -429,7 +429,7 @@ def list_audit(cur, actor=None, subject=None, action=None, q=None, limit=50, off
     order = f"{AUDIT_SORT.get(sort, 'seq')} {'ASC' if str(direction).lower() == 'asc' else 'DESC'}, seq DESC"
     cur.execute(f"SELECT count(*) AS n FROM mdm.audit WHERE {w}", p)
     total = cur.fetchone()["n"]
-    cur.execute(f"SELECT seq, ts, actor, action, subject, detail, left(hash,12) AS hash FROM mdm.audit WHERE {w} ORDER BY {order} LIMIT %s OFFSET %s", p + [limit, offset])
+    cur.execute(f"SELECT seq, ts, actor, action, subject, detail, left(hash,12) AS hash, left(prev_hash,12) AS prev_hash FROM mdm.audit WHERE {w} ORDER BY {order} LIMIT %s OFFSET %s", p + [limit, offset])
     return {"total": total, "limit": limit, "offset": offset, "items": cur.fetchall()}
 
 

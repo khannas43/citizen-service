@@ -4,9 +4,18 @@ import { mdm } from '../../mdmApi'
 import { useMdm } from '../mdm/shared'
 import { Tag, OUTCOME, PersonPicker, fmtTime } from './dxShared'
 import { PageHeader, Card, DataTable, Banner, Facts, Segmented } from './dxKit'
-import { tr } from '../../i18n/lang'
+import { tr, tObj } from '../../i18n/lang'
 
 const PARAM = { limit: ['Income limit (rupees a year)', '200000'], category: ['Category', 'OBC'], years: ['Age in years', '18'] }
+
+const MEANING = tObj({
+  ANSWERED: 'The department gets a yes or no, or a band, and how long it holds.',
+  NO_RECORD: 'Nothing is held about this person. It is not a "no", and for a death it does not mean the person is alive.',
+  DENIED_NO_CONSENT: 'The person has not agreed to this purpose. Nothing was looked up.',
+  DENIED_POLICY: 'Policy does not allow this department to ask this question for this purpose.',
+  CONFLICT: 'Two departments hold different values, so no answer is given.',
+  EXPIRED_SOURCE: 'The source certificate is too old for the policy.',
+})
 
 export function Explain({ r }) {
   const tone = { ANSWERED: 'ok', CONFLICT: 'bad', NO_RECORD: 'info', EXPIRED_SOURCE: 'warn', DENIED_NO_CONSENT: 'warn', DENIED_POLICY: 'warn' }[r.outcome] ?? 'info'
@@ -20,6 +29,7 @@ export function Explain({ r }) {
           </>
         )}
         {r.message && <p className="mdm-note">{r.message}</p>}
+        {MEANING[r.outcome] && <p className="dxv-meaning">{MEANING[r.outcome]}</p>}
         <p className="mdm-sub">{tr('Only the outcome is returned. No amount, certificate or document leaves the department. This exchange is recorded as ledger entry {ledger_id}{v}, using policy versions', { ledger_id: r.ledger_id, v: r.consent_id ? `, under consent ${r.consent_id}` : '' })} {Object.entries(r.policy_versions || {}).filter(([, v]) => v > 1).map(([k, v]) => `${k} v${v}`).join(', ') || 'all at version 1'}.</p>
       </div>
     </Card>
@@ -64,13 +74,33 @@ export default function DxVerify() {
     setBusy(false)
   }
   const ready = by === 'token' ? tokenText.trim() : person
+  const clearAnswer = () => { setRes(null); setErr(null) }
+  const exampleNoRecord = () => {            // UC3 step 10: a death question about someone nobody holds
+    setRequester('pension'); setPurpose('PENSION_ELIGIBILITY'); setQuestion('DEATH_REGISTERED')
+    setBy('token'); setTokenText('IDR-4F8A2C91D7B3'); setPerson(null); setInfo(null); clearAnswer()
+  }
+  const resetForm = () => {
+    setRequester('education'); setPurpose('SCHOLARSHIP_ELIGIBILITY'); setQuestion('INCOME_AT_MOST'); setValue('200000')
+    setBy('person'); setTokenText(''); setPerson(null); setInfo(null); clearAnswer()
+  }
   return (
     <div className="mdm-hub">
-      <PageHeader icon="🔎" title={tr('Verification queries')}
-        subtitle={tr('A department asks a yes/no or banded question about a person, for a stated purpose. The answer is an outcome with its validity, never the underlying record. The person\'s consent for that purpose is checked first, and every question is logged.')} />
+      <PageHeader icon="🔎" title={tr('Verification queries')} fullSubtitle
+        subtitle={tr('A department asks a yes/no or banded question about a person, for a stated purpose. The answer is an outcome with its validity, never the underlying record. The person\'s consent for that purpose is checked first, and every question is logged.')}/>
+      <div className="dxv-steps">
+        <div className="dxv-step"><span className="dxv-badge" aria-hidden="true">1</span><div><strong>{tr('A department asks')}</strong><span className="dxv-t">{tr('Choose who is asking, for what purpose, and the question.')}</span></div></div>
+        <div className="dxv-step"><span className="dxv-badge" aria-hidden="true">2</span><div><strong>{tr('The platform checks')}</strong><span className="dxv-t">{tr('It checks the person\'s consent for that purpose, then the policy, and logs the question.')}</span></div></div>
+        <div className="dxv-step"><span className="dxv-badge" aria-hidden="true">3</span><div><strong>{tr('Only an outcome comes back')}</strong><span className="dxv-t">{tr('A yes or no, a band, "No record" or a refusal. Never the underlying record.')}</span></div></div>
+      </div>
       <div className="dxk-split">
         <Card title={tr('Ask a question')}>
           <div className="dxk-stackform">
+            <div className="dxv-examples">
+              <strong>{tr('Try an example')}</strong>
+              <button type="button" className="btn-secondary small" onClick={exampleNoRecord}>{tr('A death with no record (UC3 step 10)')}</button>
+              <button type="button" className="btn-secondary small" onClick={resetForm}>{tr('Clear the form')}</button>
+            </div>
+            <h3 className="dxv-section"><span className="dxv-badge" aria-hidden="true">1</span>{tr('Who is asking, and why')}</h3>
             <div className="dxk-form">
               <label className="dxk-field"><span>{tr('Requesting department')}</span>
                 <select value={requester} onChange={(e) => { setRequester(e.target.value); const f = (purposes || []).find((p) => p.system === e.target.value); if (f) setPurpose(f.code); setRes(null) }}>
@@ -78,13 +108,18 @@ export default function DxVerify() {
               <label className="dxk-field"><span>{tr('Purpose')}</span>
                 <select value={purpose} onChange={(e) => { setPurpose(e.target.value); setRes(null) }}>
                   {forDept.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select></label>
-              <label className="dxk-field"><span>{tr('Question')}</span>
+            </div>
+            <hr className="dxk-rule" />
+            <h3 className="dxv-section"><span className="dxv-badge" aria-hidden="true">2</span>{tr('What is asked')}</h3>
+            <div className="dxk-form">
+              <label className="dxk-field wide"><span>{tr('Question')}</span>
                 <select value={question} onChange={(e) => { setQuestion(e.target.value); setRes(null) }}>
                   {(questions || []).map((x) => <option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
               {paramKey && <label className="dxk-field"><span>{PARAM[paramKey]?.[0]}</span><input value={value} onChange={(e) => setValue(e.target.value)} /></label>}
             </div>
             <hr className="dxk-rule" />
-            <div className="dxk-field"><span>{tr('About whom')}</span>
+            <h3 className="dxv-section"><span className="dxv-badge" aria-hidden="true">3</span>{tr('About whom')}</h3>
+            <div className="dxk-field">
               <div role="radiogroup" aria-label={tr('How to identify the person')} className="dxk-checks">
                 <label className="dxk-check"><input type="radio" checked={by === 'person'} onChange={() => setBy('person')} /> {tr('Pick a person')}</label>
                 <label className="dxk-check"><input type="radio" checked={by === 'token'} onChange={() => setBy('token')} /> {tr('Use an identity reference token')}</label>
@@ -98,7 +133,10 @@ export default function DxVerify() {
                 )}
               </>
             ) : (
-              <label className="dxk-field"><span>{tr('Identity reference token')}</span><input value={tokenText} onChange={(e) => setTokenText(e.target.value)} placeholder={tr('IDR-…')} /></label>
+              <>
+                <label className="dxk-field"><span>{tr('Identity reference token')}</span><input value={tokenText} onChange={(e) => setTokenText(e.target.value)} placeholder={tr('IDR-…')} /></label>
+                <p className="dxv-note">{tr('A token that nobody holds, such as IDR-4F8A2C91D7B3, gives the answer "No record".')}</p>
+              </>
             )}
             <div className="dxk-actions">
               <button type="button" className="btn-primary" disabled={busy || !ready} onClick={ask}>{tr('Ask')}</button>
@@ -113,6 +151,13 @@ export default function DxVerify() {
             <Banner tone="warn">{tr('Nothing was looked up. To continue, the person must consent to this purpose.')}{' '}
               <button type="button" className="btn-secondary small" onClick={() => nav(`/dx/consent?person=${person.id}&purpose=${purpose}`)}>{tr('Record their consent')}</button></Banner>
           )}
+          <Card title={tr('What the answers mean')}>
+            <ul className="dxv-legend">
+              {['ANSWERED', 'NO_RECORD', 'DENIED_NO_CONSENT', 'DENIED_POLICY', 'CONFLICT', 'EXPIRED_SOURCE'].map((k) => (
+                <li key={k}><span><Tag map={OUTCOME} value={k} /></span><span>{MEANING[k]}</span></li>
+              ))}
+            </ul>
+          </Card>
         </div>
       </div>
       <Card title={tr('Recent questions')} flush>
