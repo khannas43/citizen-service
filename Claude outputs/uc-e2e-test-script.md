@@ -156,7 +156,7 @@ Pass for UC3: nothing stops without an approval and a reason; no department reco
 
 # UC4: Higher education and turning 18
 
-Cast (planted by scenario 4.1): Kavya (2601, student), Lakshmi (2602, her mother), Sai (brother, 17), Harika (certificate expired), Sandeep (certificates disagree), Vijay (another state, no state record), Anitha (clean). Run first: Demo > Scenario runner, O/dx/scenarios: **Clear demo records**, **Run the UC4 group**. Live steps 4.7 and 4.8 are in the "Live demo steps" block.
+Cast (planted by scenario 4.1): Kavya (2601, student), Lakshmi (2602, her mother), Sai (brother, 17), Harika (certificate expired), Sandeep (certificates disagree), Vijay (another state, no state record), Anitha (clean). Run first: Demo > Scenario runner, O/dx/scenarios: **Clear demo records**, **Run the UC4 group**. Live steps 4.2 and 4.7 are in the "Live demo steps" block.
 
 ## UC4 Scenario 1: Find who qualifies (4.1)
 
@@ -167,9 +167,9 @@ Cast (planted by scenario 4.1): Kavya (2601, student), Lakshmi (2602, her mother
 1. Reviews and quality > **Eligibility checks**, O/dx/checks?tab=turning18. Search Kavya, tick her, "Invite to apply", confirm. Try inviting her again: refused.
 2. Citizen: sign in at C/ as **2601**. Expect: the bell shows the invitation; C/approvals ("My Approvals") shows a read-only "Scholarship invitation" card.
 
-## UC4 Scenario 3: Kavya applies; her mother is asked (4.2 guardian)
+## UC4 Scenario 3: Kavya applies; her mother is asked (live 4.2, check 4.6)
 
-1. Scenario runner: run **4.7**. Citizen: sign in as **2602** (Lakshmi), C/approvals. Expect: one card for Kavya and one for Sai. Allow Sai fully and Kavya partly (choose elements).
+1. Scenario runner: run **4.2**. Citizen: sign in as **2602** (Lakshmi), C/approvals. Expect: one card for Kavya and one for Sai. Allow Sai fully and Kavya partly (choose elements).
 2. Citizen as **2601**: C/approvals. Expect: Kavya's card is read-only, "waiting for your parent".
 
 ## UC4 Scenario 4: Answers without moving documents (4.1, 4.3, 4.4)
@@ -177,19 +177,19 @@ Cast (planted by scenario 4.1): Kavya (2601, student), Lakshmi (2602, her mother
 1. Eligibility checks, O/dx/checks?tab=turning18: the Consent column shows "parent allowed".
 2. Connect & reference > Ask and verify > **Verification**, O/dx/verify: ask "Income at most 2,50,000" for Kavya. Expect: yes or no with a band and validity date; no figure, no certificate. Rules and records > **Clearing house**, O/dx/ledger: what was asked, and that no document moved.
 
-## UC4 Scenario 5: Certificate cases, beneficiaries and families (4.3, 4.4, 4.6)
+## UC4 Scenario 5: Certificate cases, beneficiaries and families (4.3, 4.4, 4.5)
 
 1. Operations > **Beneficiaries**, O/beneficiaries, scheme "Higher Education Scholarship (turning 18)". Expect: a row for each cohort student with a plain note (permission given; certificate expired; certificates disagree; confirmed). Vijay is not there (no state record).
 2. Decisions > **Work queue**, O/dx/work: groups "Certificate expired", "Certificates disagree", "Applicant from another state". Open a sample row, give a reason, approve each. Expect: a delivery to Revenue with references only, no values; a manual routing note for another state; the group item count drops.
 3. Operations > **Families**, O/families: open Kavya's family, Citizen 360. Expect: her enrolment in the scheme with the same note.
 4. Release test: Work queue, "Assign to me" on an item, switch Claimed to Anyone (the item is still listed with your name); "Release" clears it. As `dept.admin`, Claimed = Mine shows the difference.
 
-## UC4 Scenario 6: Kavya turns 18; consent is handed over (4.2)
+## UC4 Scenario 6: Kavya turns 18; consent is handed over (live 4.7, check 4.6)
 
-1. Scenario runner: run **4.8** (moves her date of birth back a few weeks, demo only). Data Exchange > Operate > **Control Tower**, O/dx/control: "Run daily checks now". Expect: "1 person turned 18".
+1. Scenario runner: run **4.7** (moves her date of birth back a few weeks, demo only). Data Exchange > Operate > **Control Tower**, O/dx/control: "Run daily checks now". Expect: "1 person turned 18".
 2. Citizen as **2601**, C/approvals: a card she can answer. As **2602**: Kavya's card reads "Ended". Beneficiaries: Kavya's note "waiting for permission from the student". Expect: nothing is enrolled.
 
-## UC4 Scenario 7: Withdrawal, the full story (4.5)
+## UC4 Scenario 7: Withdrawal, the full story (4.8)
 
 1. Citizen as **2601**: answer her card (Allow), open it and Withdraw. Expect: a receipt with what stopped, what remains, and a purge receipt number.
 2. Officer: Operations > Beneficiaries: Kavya **Removed** with the withdrawal reason; Decisions > Consent, O/dx/consent: Revoked; Rules and records > Clearing house and Audit show the withdrawal.

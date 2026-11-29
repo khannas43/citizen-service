@@ -40,9 +40,11 @@ CASES = [  # key, student, parent, district, certificates, registry family incom
     ("clean", "Anitha Rao", "Srinivas Rao", "Medak", [("clean", 150000, 180)], 150000),
 ]
 # key -> (uuid prefix, registry family id, parent sign-in ref, student sign-in ref)
-REGISTRY_ROWS = {"expired": ("26020001", "a9000000-0000-0000-0000-000000002611", "XXXX-XXXX-2611", "XXXX-XXXX-2612"),
-                 "conflict": ("26020002", "a9000000-0000-0000-0000-000000002621", "XXXX-XXXX-2621", "XXXX-XXXX-2622"),
-                 "clean": ("26020004", "a9000000-0000-0000-0000-000000002641", "XXXX-XXXX-2641", "XXXX-XXXX-2642")}
+OLD_FIDS = ("a9000000-0000-0000-0000-000000002611", "a9000000-0000-0000-0000-000000002621", "a9000000-0000-0000-0000-000000002641")   # earlier ids, removed on every clear
+# the ids sort first: the scheme simulator reads only the first 500 families
+REGISTRY_ROWS = {"expired": ("26020001", "00000000-0000-0000-0000-000000002611", "XXXX-XXXX-2611", "XXXX-XXXX-2612"),
+                 "conflict": ("26020002", "00000000-0000-0000-0000-000000002621", "XXXX-XXXX-2621", "XXXX-XXXX-2622"),
+                 "clean": ("26020004", "00000000-0000-0000-0000-000000002641", "XXXX-XXXX-2641", "XXXX-XXXX-2642")}
 
 
 # ------------------------------------------------------------------ small helpers
@@ -296,6 +298,8 @@ def clear(cur) -> dict:
             cur.execute("DELETE FROM family_registry.person WHERE id IN (%s,%s)", (f"{base}-0000-0000-0000-000000000001", f"{base}-0000-0000-0000-000000000002"))
             cur.execute("DELETE FROM family_registry.family WHERE id=%s", (fid,))
         _try(cur, notes, "registry household", drop)
+    for old in OLD_FIDS:
+        _try(cur, notes, "earlier household", lambda old=old: (cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (old,)), cur.execute("DELETE FROM family_registry.family WHERE id=%s", (old,))))
     _try(cur, notes, "Sai", lambda: cur.execute("DELETE FROM family_registry.family_member WHERE person_id=%s", (SAI_REG,)))
     _try(cur, notes, "Sai", lambda: cur.execute("DELETE FROM family_registry.person WHERE id=%s", (SAI_REG,)))
     if ids:

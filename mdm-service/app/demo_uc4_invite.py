@@ -14,7 +14,8 @@ LOGIN = "XXXX-XXXX-2601"
 RID = "DEMO-UC4-INVITE-STUDENT"
 NAME = "Kavya Muthyala"
 DAYS_TO_18 = 25
-FAM_ID = "a9000000-0000-0000-0000-000000002601"
+FAM_ID = "00000000-0000-0000-0000-000000002601"      # sorts first: the scheme simulator reads only the first 500 families, so the cohort must be among them
+OLD_FAM_IDS = ("a9000000-0000-0000-0000-000000002601",)   # earlier ids, removed on every clear
 MOTHER_ID = "26010001-0000-0000-0000-000000000001"
 STUDENT_ID = "26010002-0000-0000-0000-000000000001"
 MOTHER = "Lakshmi Muthyala"
@@ -32,6 +33,9 @@ def _best_effort(cur, fn):
 
 def _registry(cur, dob):
     """Her household in the family registry, so the demo sign-in works like the other five. Safe to run again."""
+    for old in OLD_FAM_IDS:
+        cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (old,))
+        cur.execute("DELETE FROM family_registry.family WHERE id=%s", (old,))
     cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (FAM_ID,))
     cur.execute("DELETE FROM family_registry.person WHERE id IN (%s,%s)", (MOTHER_ID, STUDENT_ID))
     cur.execute("DELETE FROM family_registry.family WHERE id=%s", (FAM_ID,))
@@ -44,6 +48,9 @@ def _registry(cur, dob):
 
 
 def _unregistry(cur):
+    for old in OLD_FAM_IDS:
+        cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (old,))
+        cur.execute("DELETE FROM family_registry.family WHERE id=%s", (old,))
     cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (FAM_ID,))
     cur.execute("DELETE FROM family_registry.person WHERE id IN (%s,%s)", (MOTHER_ID, STUDENT_ID))
     cur.execute("DELETE FROM family_registry.family WHERE id=%s", (FAM_ID,))

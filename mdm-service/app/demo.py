@@ -837,7 +837,7 @@ def uc4_invite_student(k: Kit):
     certificate cases. They also appear in the scheme simulator, the beneficiary list and the families view."""
     out = demo_uc4_story.plant(k.cur, ACTOR)
     k.info("Demo cohort planted. Kavya Muthyala (login XXXX-XXXX-2601, turns 18 in about 25 days, not yet invited) and her mother Lakshmi Muthyala (XXXX-XXXX-2602). "
-           "Next: invite Kavya, then run the live steps 4.7 and 4.8 when you are ready", cases=out["cases"], beneficiary_rows=out["beneficiary_rows"])
+           "Next: invite Kavya, then run the live steps 4.2 and 4.7 when the story reaches them", cases=out["cases"], beneficiary_rows=out["beneficiary_rows"])
     for note in out["notes"]:
         k.info("Registry layer: " + note)
     _login_check(k, ["XXXX-XXXX-2601", "XXXX-XXXX-2602"])
@@ -859,7 +859,7 @@ def s_4_1(k: Kit):
     k.ok(row["outcome"] == "ANSWERED" and not (raw & set(row["answer"])), "The ledger entry records the question and outcome only: no document moved", ledger_id=a["ledger_id"])
 
 
-def s_4_2(k: Kit):
+def s_4_6(k: Kit):
     kid = k.one("""SELECT p.id, p.birth_year, (SELECT r.person_a FROM mdm.relationship r WHERE r.kind='PARENT_OF' AND r.person_b=p.id LIMIT 1) AS parent
                    FROM mdm.person p WHERE %s - p.birth_year BETWEEN 14 AND 16 AND p.life_status<>'DECEASED'
                      AND EXISTS (SELECT 1 FROM mdm.relationship r WHERE r.kind='PARENT_OF' AND r.person_b=p.id) ORDER BY p.id LIMIT 1""", REF_DATE.year)
@@ -916,7 +916,7 @@ def s_4_4(k: Kit):
     k.skip("no applicant with two valid, disagreeing income certificates")
 
 
-def s_4_5(k: Kit):
+def s_4_8(k: Kit):
     pid, token = cert_holder(k)
     _fresh_consent(k, pid)
     k.ok(k.ask("education", "SCHOLARSHIP_ELIGIBILITY", "INCOME_AT_MOST", {"limit": 250000}, token=token)["outcome"] == "ANSWERED", "Before: the question is answered")
@@ -931,7 +931,7 @@ def s_4_5(k: Kit):
     k.ok(after["outcome"] == "DENIED_NO_CONSENT", "After: new queries are blocked at once", outcome=after["outcome"])
 
 
-def s_4_7(k: Kit):
+def s_4_2(k: Kit):
     """Live step: Kavya and Sai start an application, so the scholarship department asks for consent. Their mother is asked, not them."""
     if not demo_uc4_invite._student(k.cur):
         k.skip("Run the UC4 group first: it plants Kavya and her family")
@@ -945,7 +945,7 @@ def s_4_7(k: Kit):
     k.ok(bool(mine) and not any(i.get("can_answer") for i in mine), "Kavya sees hers read-only: it is waiting for her parent")
 
 
-def s_4_8(k: Kit):
+def s_4_7(k: Kit):
     """Live step: the clock does not move in this build, so Kavya's date of birth moves back by a few weeks. She is 18 from now on."""
     if not demo_uc4_invite._student(k.cur):
         k.skip("Run the UC4 group first: it plants Kavya and her family")
@@ -966,8 +966,8 @@ def s_5_7(k: Kit):
     k.info("Next: Decisions > Work queue shows the four housing groups. Sign in to the citizen portal as 2801 to answer the housing consent.")
 
 
-def s_4_6(k: Kit):
-    a = k.ask("education", "SCHOLARSHIP_ELIGIBILITY", "RESIDENT", {}, token=f"IDR-OTHERSTATE-{k.tag}")
+def s_4_5(k: Kit):
+    a = k.ask("education", "SCHOLARSHIP_ELIGIBILITY", "RESIDENT", {}, token="IDR-7D2B90E4A1C6")
     k.ok(a["outcome"] == "NO_RECORD", "An applicant not known to Telangana records gets 'no record'", message=a.get("message"))
     k.ok("does not mean the person does not exist elsewhere" in a["message"], "The answer says this is not a statement about the person")
     k.ok(bool(k.one("SELECT 1 FROM mdm.exchange WHERE id=%s AND outcome='NO_RECORD'", a["ledger_id"])), "The ledger records it, so the manual route can be followed", ledger_id=a["ledger_id"])
