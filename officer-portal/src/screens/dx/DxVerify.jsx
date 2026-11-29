@@ -17,20 +17,52 @@ const MEANING = tObj({
   EXPIRED_SOURCE: 'The source certificate is too old for the policy.',
 })
 
-export function Explain({ r }) {
+const VERDICT = tObj({
+  NO_RECORD: 'We hold nothing about this person, so we cannot say yes or no.',
+  DENIED_NO_CONSENT: 'We did not look. The person has not agreed to this purpose.',
+  DENIED_POLICY: 'We did not look. Policy does not allow this question here.',
+  CONFLICT: 'We found two different values, so we give no answer.',
+  EXPIRED_SOURCE: 'We found the record, but it is too old to rely on.',
+})
+const NEXT = tObj({
+  ANSWERED: 'Use this answer only for the stated purpose. Nothing else about the person is shared.',
+  NO_RECORD: 'Do not treat this as a "no". Ask the person for the record, or check another source.',
+  DENIED_NO_CONSENT: 'Ask the person to consent to this purpose, then ask again.',
+  DENIED_POLICY: 'Ask for the purpose that fits this department, or ask the administrator.',
+  CONFLICT: 'A steward settles the difference. Ask again afterwards.',
+  EXPIRED_SOURCE: 'Ask the person to renew the certificate, then ask again.',
+})
+const GLYPH = { ok: '✓', info: 'i', warn: '!', bad: '✕' }
+
+/** The answer to one question, in plain words: the verdict, what was asked, what was found, what it means and what to do next. */
+export function Explain({ r, ctx }) {
   const tone = { ANSWERED: 'ok', CONFLICT: 'bad', NO_RECORD: 'info', EXPIRED_SOURCE: 'warn', DENIED_NO_CONSENT: 'warn', DENIED_POLICY: 'warn' }[r.outcome] ?? 'info'
+  const policies = Object.entries(r.policy_versions || {}).filter(([, v]) => v > 1).map(([k, v]) => `${k} v${v}`).join(', ')
   return (
     <Card title={tr('Result')} tone={tone} actions={<Tag map={OUTCOME} value={r.outcome} />} className="dx-result-card">
       <div aria-live="polite">
+        <div className={`dxv-verdict tone-${tone}`}>
+          <span className="dxv-verdict-icon" aria-hidden="true">{GLYPH[tone]}</span>
+          <div>
+            {r.outcome === 'ANSWERED'
+              ? <p className="dx-big">{String(r.answer).replace(/_/g, ' ')}</p>
+              : <strong className="dxv-verdict-t">{VERDICT[r.outcome]}</strong>}
+          </div>
+        </div>
         {r.outcome === 'ANSWERED' && (
+          <Facts items={[['Income band', r.band], ['Valid until', r.valid_until], ['Source', r.source], ['Identity basis', r.identity_basis]]} />
+        )}
+        {ctx && (
           <>
-            <p className="dx-big">{String(r.answer).replace(/_/g, ' ')}</p>
-            <Facts items={[['Income band', r.band], ['Valid until', r.valid_until], ['Source', r.source], ['Identity basis', r.identity_basis]]} />
+            <h4 className="dxv-h">{tr('The question asked')}</h4>
+            <Facts items={[['Asked by', ctx.dept], ['Purpose', ctx.purpose], ['Question', ctx.question], ['About', ctx.about]]} />
           </>
         )}
-        {r.message && <p className="mdm-note">{r.message}</p>}
-        {MEANING[r.outcome] && <p className="dxv-meaning">{MEANING[r.outcome]}</p>}
-        <p className="mdm-sub">{tr('Only the outcome is returned. No amount, certificate or document leaves the department. This exchange is recorded as ledger entry {ledger_id}{v}, using policy versions', { ledger_id: r.ledger_id, v: r.consent_id ? `, under consent ${r.consent_id}` : '' })} {Object.entries(r.policy_versions || {}).filter(([, v]) => v > 1).map(([k, v]) => `${k} v${v}`).join(', ') || 'all at version 1'}.</p>
+        {r.message && <><h4 className="dxv-h">{tr('What we found')}</h4><p className="dxv-text">{r.message}</p></>}
+        {MEANING[r.outcome] && <><h4 className="dxv-h">{tr('What this means')}</h4><p className="dxv-meaning">{MEANING[r.outcome]}</p></>}
+        {NEXT[r.outcome] && <><h4 className="dxv-h">{tr('What to do next')}</h4><p className="dxv-text">{NEXT[r.outcome]}</p></>}
+        <p className="mdm-sub dxv-foot">{tr('Only the outcome is returned. No amount, certificate or document leaves the department.')} {tr('Recorded in the clearing house as entry {ledger_id}{v}.', { ledger_id: r.ledger_id, v: r.consent_id ? `, under consent ${r.consent_id}` : '' })}</p>
+        <details className="dxv-details"><summary>{tr('Policy versions used')}</summary><p className="mdm-sub">{policies || 'All at version 1'}</p></details>
       </div>
     </Card>
   )
@@ -54,6 +86,7 @@ export default function DxVerify() {
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const [info, setInfo] = useState(null)
+  const [ctx, setCtx] = useState(null)
 
   const depts = [...new Map((purposes || []).map((p) => [p.system, p.system_name])).entries()]
   const forDept = (purposes || []).filter((p) => p.system === requester)
@@ -68,13 +101,14 @@ export default function DxVerify() {
     setBusy(true); setErr(null); setRes(null)
     try {
       const params = paramKey ? { [paramKey]: paramKey === 'category' ? value : Number(value) } : {}
+      setCtx({ dept: depts.find(([k]) => k === requester)?.[1] || requester, purpose: forDept.find((p) => p.code === purpose)?.name || purpose, question: q?.label || question, about: by === 'token' ? `Identity reference ${tokenText.trim()}` : `${person?.name} (${person?.mdm_id})` })
       setRes(await mdm('/x/verify', { method: 'POST', body: { requester, purpose, question, params, ...(by === 'token' ? { reference_token: tokenText.trim() } : { person_id: person?.id }) } }))
       setTick((n) => n + 1)
     } catch (e) { setErr(e.message) }
     setBusy(false)
   }
   const ready = by === 'token' ? tokenText.trim() : person
-  const clearAnswer = () => { setRes(null); setErr(null) }
+  const clearAnswer = () => { setRes(null); setErr(null); setCtx(null) }
   const exampleNoRecord = () => {            // UC3 step 10: a death question about someone nobody holds
     setRequester('pension'); setPurpose('PENSION_ELIGIBILITY'); setQuestion('DEATH_REGISTERED')
     setBy('token'); setTokenText('IDR-4F8A2C91D7B3'); setPerson(null); setInfo(null); clearAnswer()
@@ -146,7 +180,7 @@ export default function DxVerify() {
         </Card>
         <div className="mdm-stack">
           {!res && <Card><div className="dxk-empty"><span className="dxk-empty-icon" aria-hidden="true">🔎</span><strong>{tr('No answer yet')}</strong><span>{tr('Fill in the question and press Ask. Only the outcome comes back.')}</span></div></Card>}
-          {res && <Explain r={res} />}
+          {res && <Explain r={res} ctx={ctx} />}
           {res?.outcome === 'DENIED_NO_CONSENT' && person && (
             <Banner tone="warn">{tr('Nothing was looked up. To continue, the person must consent to this purpose.')}{' '}
               <button type="button" className="btn-secondary small" onClick={() => nav(`/dx/consent?person=${person.id}&purpose=${purpose}`)}>{tr('Record their consent')}</button></Banner>
