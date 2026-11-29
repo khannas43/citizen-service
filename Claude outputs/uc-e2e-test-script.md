@@ -200,7 +200,7 @@ Pass for UC4: no step changes a certificate or a master value; nothing is enroll
 
 # UC5: Household and housing
 
-Run first: Demo > Scenario runner, O/dx/scenarios, group UC5: click **Clear demo records**, then run live step **5.7** "plant the five housing cases and a housing applicant" (no pod commands needed any more; `mdm-service/tools/demo_uc5_cases.py` still works for the same thing). Expect: five households (duplicate benefit, deceased person active on the ration card, household conflict, no household, and a clean one) and a housing applicant, **Meena Rathod** (citizen sign-in **2801**), with a housing consent waiting for her answer.
+Run first: Demo > Scenario runner, O/dx/scenarios, group UC5: click **Clear demo records**, then run live step **5.1** "plant the five housing cases and a housing applicant" and the group (checks 5.2 to 5.7) (no pod commands needed any more; `mdm-service/tools/demo_uc5_cases.py` still works for the same thing). Expect: five households (duplicate benefit, deceased person active on the ration card, household conflict, no household, and a clean one) and a housing applicant, **Meena Rathod** (citizen sign-in **2801**), with a housing consent waiting for her answer.
 
 ## UC5 Scenario 1: Work queue groups (no household, duplicate benefit, conflict, deceased on card)
 

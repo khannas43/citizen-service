@@ -37,7 +37,12 @@ ELEMENTS = ["income_band", "residence", "household_benefit", "electricity_link",
 
 
 def _tag() -> str:
-    return "".join(chr(97 + int(c, 16) % 26) for c in uuid.uuid4().hex[:8])
+    return "uc5"          # fixed: the cases are cleared before every plant, so their ids and names can be the same each time
+
+
+# the people in the five cases, with the same names on every run
+NAMES = {"duplicate": ("Ravinder Kasula", "Yadamma Kasula"), "deadcard": ("Narender Palle", "Sulochana Palle"), "conflict": ("Venkat Thalla", "Padma Thalla"),
+         "nohousehold": ("Shankar Mogili", None), "clean": ("Raju Gurram", "Lata Gurram")}
 
 
 def _connect():
@@ -59,8 +64,8 @@ def _rec(cur, pid: int, source: str, rid: str, rtype: str, name: str, payload: d
 
 
 def _couple(cur, case: str, tag: str, on: date):
-    a = _person(cur, f"Demo Ucfive {case} Applicant {tag}", age=42, gender="M", on=on)
-    s = _person(cur, f"Demo Ucfive {case} Spouse {tag}", age=38, gender="F", on=on)
+    a = _person(cur, NAMES[case][0], age=42, gender="M", on=on)
+    s = _person(cur, NAMES[case][1], age=38, gender="F", on=on)
     cur.execute("INSERT INTO mdm.relationship (person_a, person_b, kind, basis, source) VALUES (%s,%s,'SPOUSE','demo uc5','demo')", (a, s))
     card = f"{PREFIX}RC-{case}-{tag}"
     for p, w in ((a, "a"), (s, "s")):
@@ -89,7 +94,7 @@ def apply(cur, tag: str, on: date) -> list[dict]:
     exp, out = (on + timedelta(days=180)).isoformat(), []
     for case in CASES:
         if case == "nohousehold":
-            a = _person(cur, f"Demo Ucfive nohousehold Applicant {tag}", age=40, gender="M", on=on)
+            a = _person(cur, NAMES["nohousehold"][0], age=40, gender="M", on=on)
             s, card = None, None
             _rec(cur, a, "housing", f"{PREFIX}app-nohh-{tag}", "APPLICATION", "Demo applicant", {"status": "SUBMITTED"})
             members = [a]

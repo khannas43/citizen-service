@@ -105,12 +105,15 @@ export const DEMO_JOURNEYS = [
   },
   {
     id: 'uc5', label: 'UC5 Household and housing', to: '/dx/scenarios?uc=uc5',
+    prep: 'Before you start: Clear demo records, then press 5.1 in the Scenario runner (it plants the housing cases), then Run the UC5 group.',
     steps: [
-      { label: 'Plant the housing cases (step 5.7)', who: 'Officer', to: '/dx/scenarios' },
-      { label: 'Review the housing groups', who: 'Officer', to: '/dx/work' },
-      { label: 'Check housing without seeing figures', who: 'Officer', to: '/dx/verify' },
+      { label: 'Plant the housing cases and the applicant', who: 'Officer', to: '/dx/scenarios?uc=uc5', run: '5.1' },
+      { label: 'Review the four housing groups', who: 'Officer', to: '/dx/work' },
+      { label: 'Approve one item per group', who: 'Officer', to: '/dx/work' },
+      { label: 'Ask the housing question without seeing figures', who: 'Officer', to: '/dx/verify' },
+      { label: 'The harder cases, from the runner evidence', who: 'Officer', to: '/dx/scenarios?uc=uc5' },
       { label: 'See the housing row', who: 'Officer', to: '/dx/control' },
-      { label: 'Answer the housing consent', who: 'Meena', to: 'approvals', citizen: true },
+      { label: 'The applicant answers the housing consent', who: 'Meena', to: 'approvals', citizen: true },
     ],
   },
 ]

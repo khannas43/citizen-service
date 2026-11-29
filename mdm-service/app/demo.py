@@ -954,7 +954,7 @@ def s_4_7(k: Kit):
     k.info("Next: Control Tower, Run daily checks now. That ends her mother's permission and asks Kavya for her own. Nothing is enrolled.")
 
 
-def s_5_7(k: Kit):
+def s_5_1(k: Kit):
     """Live step: plants the five housing household cases and a housing applicant (sign-in 2801) with a consent waiting for her answer."""
     out = demo_uc5_story.plant(k.cur, ACTOR)
     got = {r["case"]: r["reason_code"] for r in out["cases"]}
@@ -988,7 +988,7 @@ def _hb(k, pid, q, params=None):
     return k.ask("housing", "HOUSEHOLD_BENEFIT", q, params or {}, pid=pid)
 
 
-def s_5_1(k: Kit):
+def s_5_2(k: Kit):
     r = k.one("""SELECT s.person_id FROM mdm.source_record s WHERE s.source='housing' AND s.person_id IS NOT NULL
                  AND EXISTS (SELECT 1 FROM mdm.source_record p WHERE p.person_id=s.person_id AND p.source='pds_view') ORDER BY s.person_id LIMIT 1""")
     if not r:
@@ -1005,7 +1005,7 @@ def s_5_1(k: Kit):
     k.ok(len(rows) == 3, "The ledger shows three small answers and no bulk transfer", rows=[x["question"] for x in rows])
 
 
-def s_5_2(k: Kit):
+def s_5_4(k: Kit):
     r = k.one("""SELECT DISTINCT s.person_id FROM mdm.source_record s WHERE s.source='pds_view' AND s.ration_card IS NOT NULL AND s.person_id IS NOT NULL
                  AND NOT EXISTS (SELECT 1 FROM mdm.source_record e WHERE e.person_id=s.person_id AND e.source='electricity')
                  AND EXISTS (SELECT 1 FROM mdm.source_record s2 JOIN mdm.source_record e2 ON e2.person_id=s2.person_id AND e2.source='electricity'
@@ -1022,7 +1022,7 @@ def s_5_2(k: Kit):
     k.ok(any("Electricity has no household field" in c for c in hh["caveats"]), "The household view explains what would be needed to raise it (a household field in the electricity data)")
 
 
-def s_5_3(k: Kit):
+def s_5_5(k: Kit):
     ok = ops.normalise("address", "H.No 4-12, Gandhi Ngr Col.", "4 gandhi nagar colony")
     bad = ops.normalise("address", "12 Indiramma Colony, Chityal", "Plot 7 Ashok Nagar, Warangal")
     k.ok(len(ok["steps"]) >= 3 and ok["compared_with"]["verdict"] == "Likely the same place", "A resolved case: abbreviations are expanded and the two addresses match", steps=ok["steps"], similarity=ok["compared_with"]["text_similarity"])
@@ -1037,7 +1037,7 @@ def s_5_3(k: Kit):
         k.gap("No person in the data pack has differing addresses in PDS and electricity to show as a real case.")
 
 
-def s_5_4(k: Kit):
+def s_5_6(k: Kit):
     r = k.one("""SELECT s.person_id FROM mdm.source_record s WHERE s.source='pds_view' AND s.payload->>'tenant'='Y' AND s.person_id IS NOT NULL ORDER BY s.person_id LIMIT 1""")
     if not r:
         k.skip("no tenant on a shared ration card")
@@ -1051,8 +1051,9 @@ def s_5_4(k: Kit):
     k.gap("A review task for the shared card is not raised automatically; the caution is shown on the answer and the household view.")
 
 
-def s_5_5(k: Kit):
-    rows = k.q("SELECT DISTINCT person_id FROM mdm.source_record WHERE source='housing' AND person_id IS NOT NULL ORDER BY 1 LIMIT 30")
+def s_5_3(k: Kit):
+    rows = k.q("SELECT DISTINCT person_id FROM mdm.source_record WHERE source='housing' AND person_id IS NOT NULL AND source_rid LIKE 'DEMO-UC5-%%' ORDER BY 1")      # the planted duplicate case first (live step 5.1)
+    rows += k.q("SELECT DISTINCT person_id FROM mdm.source_record WHERE source='housing' AND person_id IS NOT NULL ORDER BY 1 LIMIT 30")
     found = None
     for r in rows:
         _hb_consent(k, r["person_id"])
@@ -1069,7 +1070,7 @@ def s_5_5(k: Kit):
     k.gap("The other department's decision step is not created as a task; the alert only tells the asking department that a second application exists.")
 
 
-def s_5_6(k: Kit):
+def s_5_7(k: Kit):
     rows = k.q("SELECT DISTINCT person_id FROM mdm.source_record WHERE source='revenue_land' AND person_id IS NOT NULL ORDER BY 1 LIMIT 40")
     for r in rows:
         _hb_consent(k, r["person_id"])
