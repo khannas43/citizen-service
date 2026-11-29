@@ -492,7 +492,7 @@ function BeneficiaryTableRow({
                 <div className="bd-gemma-inline">
                   <div className="bd-gemma-inline-header">
                     <span className="bd-gemma-inline-title">{gemmaSource === 'plain' ? '✨ Eligibility explanation' : '✨ AI Eligibility Explanation'}</span>
-                    <span className="bd-gemma-inline-model">{gemmaSource === 'plain' ? 'Plain explanation · built from this record · no AI model used' : 'Gemma 4 (8B) · on-premise · no data leaves the cluster'}</span>
+                    <span className="bd-gemma-inline-model">{gemmaSource === 'plain' ? 'Plain explanation' : 'Gemma 4 (8B) · on-premise · no data leaves the cluster'}</span>
                   </div>
                   {gemmaLoading ? (
                     <div className="bd-gemma-inline-loading">
