@@ -252,7 +252,7 @@ export default function OfficerHome() {
             </span>
             <span className="oh-meta-sep">·</span>
             <span className="oh-district">
-              {districtScope ? `${districtScope} District` : 'Bavla Taluka, Ahmedabad'}
+              {districtScope ? `${districtScope} District` : 'Telangana State'}
             </span>
           </div>
         </div>
