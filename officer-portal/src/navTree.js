@@ -40,14 +40,19 @@ export const HUBS = [
 export const DEMO_JOURNEYS = [
   {
     id: 'uc1', label: 'UC1 One citizen across departments', to: '/dx/scenarios?uc=uc1',
+    prep: 'Before you start: Clear demo records, press 1.1 in the Scenario runner (it plants the three citizens), then Run the UC1 group.',
     steps: [
-      { label: 'Clear records and check the department feeds', who: 'Officer', to: '/dx/quality' },
-      { label: 'Find and open one person', who: 'Officer', to: '/mdm' },
-      { label: 'Review possible matches', who: 'Officer', to: '/mdm?tab=review' },
-      { label: 'Approve groups in the work queue', who: 'Officer', to: '/dx/work' },
-      { label: 'See where each value came from', who: 'Officer', to: '/dx/lineage?tab=person' },
-      { label: 'See a disagreement and report a wrong detail', who: 'Rajender', to: 'notifications', citizen: true },
-      { label: 'See the correction routed', who: 'Officer', to: '/dx/discrepancies' },
+      { label: 'Plant the three citizens who will be asked to confirm', who: 'Officer', to: '/dx/scenarios?uc=uc1', run: '1.1' },
+      { label: 'Check the department feeds', who: 'Officer', to: '/dx/quality' },
+      { label: 'One person under five spellings', who: 'Officer', to: '/mdm?tab=people', run: '1.2' },
+      { label: 'Her family and household', who: 'Officer', to: '/mdm?tab=people', run: '1.3' },
+      { label: 'Two departments disagree on her date of birth', who: 'Officer', to: '/dx/lineage?tab=person', run: '1.4' },
+      { label: 'A doubtful match goes to a person', who: 'Officer', to: '/mdm?tab=review', run: '1.5' },
+      { label: 'A person with no identity reference', who: 'Officer', to: '/dx/scenarios?uc=uc1', run: '1.6' },
+      { label: 'Padmavathi confirms her date of birth', who: 'Padmavathi', to: 'approvals', citizen: true },
+      { label: 'Her confirmation waits for a steward', who: 'Officer', to: '/dx/work' },
+      { label: 'Yellavva says her name is wrong', who: 'Yellavva', to: 'approvals', citizen: true },
+      { label: 'The corrections are routed to the owning departments', who: 'Officer', to: '/dx/discrepancies', run: '1.7' },
     ],
   },
   {

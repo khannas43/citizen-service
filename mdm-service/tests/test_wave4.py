@@ -30,13 +30,13 @@ def _lookup_limit_off():
 def test_catalogue_lists_48_scripted_scenarios_and_9_cross_cutting_tests():
     cat = c.get("/api/x/demo/scenarios").json()
     ids = [i["id"] for i in cat["items"]]
-    assert len(ids) == 58 and ids[:2] == ["1.1", "1.2"] and ids[-1] == "CC9"
+    assert len(ids) == 59 and ids[:2] == ["1.1", "1.2"] and ids[-1] == "CC9"
     by_uc = {}
     for i in cat["items"]:
         by_uc[i["uc"]] = by_uc.get(i["uc"], 0) + 1
-    assert by_uc == {"UC1": 6, "UC2": 13, "UC3": 10, "UC4": 8, "UC5": 7, "UC6": 5, "CC": 9}
+    assert by_uc == {"UC1": 7, "UC2": 13, "UC3": 10, "UC4": 8, "UC5": 7, "UC6": 5, "CC": 9}
     by_id = {i["id"]: i for i in cat["items"]}
-    for sid in ("2.4", "2.5", "2.8", "2.9", "2.12", "2.13", "3.2", "3.5", "3.7", "3.8", "3.10", "4.2", "4.7", "5.1"):
+    for sid in ("2.4", "2.5", "2.8", "2.9", "2.12", "2.13", "3.2", "3.5", "3.7", "3.8", "3.10", "4.2", "4.7", "5.1", "1.1"):
         assert sid in ids and by_id[sid]["type"] == "step", sid
     assert all(i["title"] and i["shows"] for i in cat["items"])
 

@@ -2,12 +2,13 @@
 id, use case, positive (+) or negative (-) case, scenario, what the plan says we show."""
 
 SCENARIOS = [
-    ('1.1', 'UC1', '+', 'Recognise one person across civil registration, revenue, PDS, pension MIS and the identity service despite spelling and transliteration variants', 'Linkage detail page: per-attribute score, confidence, provenance, and the audit entry'),
-    ('1.2', 'UC1', '+', 'Show parent-child and spouse relationships and the household across systems', 'Relationship graph with source and validity on every edge'),
-    ('1.3', 'UC1', '-', 'Two sources disagree on date of birth or name', 'Conflict list, the rule that fired, and the unchanged source value'),
-    ('1.4', 'UC1', '-', 'Two plausible candidates for one record (a father and son with the same name)', 'Review queue, reviewer decision with reason, audit entry'),
-    ('1.5', 'UC1', '-', 'A person has no identity reference', 'Alternative linkage path and the lower-assurance label'),
-    ('1.6', 'UC1', '-', 'A citizen reports a wrong attribute', 'Correction ticket, status trail, and the downstream notification'),
+    ('1.1', 'UC1', '=', 'Live step: plant the three citizens who see a "Please confirm" card', 'Three demo sign-ins tied to their people, each with one disagreement and a card waiting in the citizen portal'),
+    ('1.2', 'UC1', '+', 'Recognise one person across civil registration, revenue, PDS, pension MIS and the identity service despite spelling and transliteration variants', 'Linkage detail page: per-attribute score, confidence, provenance, and the audit entry'),
+    ('1.3', 'UC1', '+', 'Show parent-child and spouse relationships and the household across systems', 'Relationship graph with source and validity on every edge'),
+    ('1.4', 'UC1', '-', 'Two sources disagree on date of birth or name', 'Conflict list, the rule that fired, and the unchanged source value'),
+    ('1.5', 'UC1', '-', 'Two plausible candidates for one record (a father and son with the same name)', 'Review queue, reviewer decision with reason, audit entry'),
+    ('1.6', 'UC1', '-', 'A person has no identity reference', 'Alternative linkage path and the lower-assurance label'),
+    ('1.7', 'UC1', '-', 'A citizen reports a wrong attribute', 'Correction ticket, status trail, and the downstream notification'),
     ('2.1', 'UC2', '+', 'Civil registration publishes a birth event; subscribed systems are notified', 'Event schema, subscription config, per-subscriber delivery receipts'),
     ('2.2', 'UC2', '+', 'The parent consents to some downstream uses but not others', 'Consent screen, consent record, audit entries naming the consent'),
     ('2.3', 'UC2', '-', 'A subscribing system is unavailable when the event is published', 'Stop one adapter live, show retries and the dead-letter entry, restart, replay, then the citizen message'),

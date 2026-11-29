@@ -20,7 +20,7 @@ Citizen sign-ins (each is a demo person; the login page lists them): 2001 Rajend
 
 # UC1: One citizen across departments (identity linkage)
 
-## UC1 Scenario 1: Department feeds are checked before matching (scenario 1.1 setup)
+## UC1 Scenario 1: Department feeds are checked before matching (live step 1.1 sets up the citizens)
 
 1. Reviews and quality > **Feed quality**, O/dx/quality, tab Overview. Expect: "Ten departments send us records. Before we compare them, each feed is checked on its own." A ring of checks passed and feed cards (some passed, some warnings, one failed).
 2. Same page, tab **Records received**: pick 1 to 7 October. Expect: a failure chart; the two incident days are ringed above the dashed line (what the rules allow).
@@ -28,13 +28,13 @@ Citizen sign-ins (each is a demo person; the login page lists them): 2001 Rajend
 4. Same page, tab **Checks**: open a failed check (for example revenue certificates date of birth). Expect: Why it failed, What we found (actual values), What to do (department contact). Use Next to step through; "Copy message for the department".
 5. Same page, tab **Settings**: tighten a rule with a reason, preview the effect, apply. Expect: a numbered version appears; Rules and records > **Audit**, O/dx/audit, shows it.
 
-## UC1 Scenario 2: Match and link one person across departments (1.1, 1.2)
+## UC1 Scenario 2: Match and link one person across departments (1.2, 1.3)
 
 1. Identity & Family > **Master Data**, O/mdm?tab=people. Search a person who appears in several departments; sort and filter by district, life status and date range. Expect: results with a source count.
 2. Open the person (O/mdm?tab=people&person=<id>). Expect: the same person under different spellings; relationships and household (spouse, parent-child) with where each link came from.
-3. Same page, "Chosen value" for each field. Expect: which source supplied it and the rule that chose it (scenario 1.3: two sources disagree, the source of truth is unchanged).
+3. Same page, "Chosen value" for each field. Expect: which source supplied it and the rule that chose it (scenario 1.4: two sources disagree, the source of truth is unchanged).
 
-## UC1 Scenario 3: Steward review (1.4 two plausible candidates; 1.3 conflict)
+## UC1 Scenario 3: Steward review (1.5 two plausible candidates; 1.4 conflict)
 
 1. Master Data, O/mdm?tab=review. Expect: tasks with a score, grouped; open one: records and candidates side by side with differing fields marked in words, not colour alone.
 2. Open a task with one candidate just under the auto threshold. Expect: reason "Probably the same person", class C, no "Approve all".
@@ -49,13 +49,13 @@ Citizen sign-ins (each is a demo person; the login page lists them): 2001 Rajend
 
 1. Events > **Trail** or Data Exchange > Operate > Events, O/dx/lineage?tab=person. Pick the person you just matched. Expect: which system supplied which value; lineage shows only what has been recorded for that person.
 
-## UC1 Scenario 5: A citizen sees a disagreement and reports a wrong detail (1.5 no identity reference, 1.6 wrong attribute)
+## UC1 Scenario 5: A citizen sees a disagreement and reports a wrong detail (1.6 no identity reference, 1.7 wrong attribute)
 
 1. Citizen: sign in at C/ as a linked citizen with a disagreement (login page lists the demo people). Open Notifications or "Please confirm". Expect: both values and both departments shown.
 2. Choose "Neither", type a value, submit. Expect: receipt "We have sent your correction to <department>"; no claim that it was updated.
 3. Officer: Reviews and quality > **Discrepancies**, O/dx/discrepancies. Expect: the correction routed to the owning department, status ROUTED.
 4. Citizen "Report a wrong detail": pick a detail, enter a value, send. Do it a second time for the same detail. Expect: a friendly refusal the second time.
-5. Optional: Demo > Scenario runner, O/dx/scenarios: run 1.5 and 1.6 (no identity reference; citizen reports a wrong attribute).
+5. Optional: Demo > Scenario runner, O/dx/scenarios: run 1.6 and 1.7 (no identity reference; citizen reports a wrong attribute).
 6. Control Tower, O/dx/control: identity row counts equal the counts you see after clicking through to the filtered queue.
 
 Pass for UC1: no path changes a master value except a steward's decision; a citizen never sees another person's record; every change is in the audit log.

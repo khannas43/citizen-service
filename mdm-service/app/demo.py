@@ -289,13 +289,27 @@ def uc1_citizen_setup(k: Kit):
     k.info("Citizen cards raised", scan=out["scan"])
 
 
+def uc1_hero(k: Kit) -> int:
+    """The one person the UC1 story follows: Padmavathi Goud, who the first citizen sign-in (1001) is tied to."""
+    pid, why = demo_uc1.find_person(k.cur, demo_uc1.CASES[0][2])
+    if not pid:
+        k.skip(f"Padmavathi Goud was not found ({why})")
+    return pid
+
+
+def _drop_earlier_demo_ticket(k: Kit, pid: int, attribute: str):
+    """A re-run starts clean: the demo's own earlier ticket for this person and detail goes first (one open report per detail is allowed)."""
+    k.cur.execute("DELETE FROM mdm.discrepancy WHERE person_id=%s AND attribute=%s AND kind='DISCREPANCY' AND reason LIKE 'Demo:%%'", (pid, attribute))
+
+
 def s_1_1(k: Kit):
+    """Live step: ties the three demo sign-ins to their people and plants one disagreement each, so the citizen portal shows a "Please confirm" card."""
     uc1_citizen_setup(k)
-    rows = k.q("""SELECT person_id FROM mdm.source_record WHERE person_id IS NOT NULL GROUP BY 1 HAVING count(DISTINCT source)>=4 AND count(DISTINCT name)>=3
-                  ORDER BY 1 LIMIT 1""")
-    if not rows:
-        k.skip("no person with several differently spelt records")
-    pid = rows[0]["person_id"]
+    k.ok(bool(k.one("SELECT 1 FROM mdm.citizen_request WHERE kind='CONFIRM_DETAILS' AND status='PENDING' LIMIT 1")), "At least one citizen now has a 'Please confirm' card waiting")
+
+
+def s_1_2(k: Kit):
+    pid = uc1_hero(k)
     recs = k.q("SELECT source, name, link_status, score, reason FROM mdm.source_record WHERE person_id=%s AND source<>'identity_reference' ORDER BY id", pid)
     names = sorted({r["name"] for r in recs if r["name"]})
     k.ok(len(names) >= 3, f"One person is recognised across {len({r['source'] for r in recs})} systems under {len(names)} different spellings", names=names)
@@ -307,11 +321,12 @@ def s_1_1(k: Kit):
     k.ok(not any(r["name"] == "XX" for r in recs), "No source record was rewritten: each keeps the spelling its department holds")
 
 
-def s_1_2(k: Kit):
+def s_1_3(k: Kit):
+    pid = uc1_hero(k)
     r = k.one("""SELECT a.person_a AS parent, a.person_b AS child FROM mdm.relationship a
-                 JOIN mdm.relationship s ON s.kind='SPOUSE' AND (s.person_a=a.person_a OR s.person_b=a.person_a) WHERE a.kind='PARENT_OF' ORDER BY a.id LIMIT 1""")
+                 JOIN mdm.relationship s ON s.kind='SPOUSE' AND (s.person_a=a.person_a OR s.person_b=a.person_a) WHERE a.kind='PARENT_OF' AND a.person_a=%s ORDER BY a.id LIMIT 1""", pid)
     if not r:
-        k.skip("no person with both a child and a spouse edge")
+        k.skip("Padmavathi Goud has no child and spouse edge")
     edges = k.q("SELECT kind, basis, source, ref FROM mdm.relationship WHERE person_a=%s OR person_b=%s", r["parent"], r["parent"])
     k.ok({"PARENT_OF", "SPOUSE"} <= {e["kind"] for e in edges}, "Parent-child and spouse relationships are both shown", kinds=sorted({e["kind"] for e in edges}))
     k.ok(all(e["basis"] for e in edges), "Every edge says how it was derived (the basis)", sample=edges[0]["basis"])
@@ -321,10 +336,11 @@ def s_1_2(k: Kit):
     k.info("Only relationship edges are stored; no attributes are copied onto them")
 
 
-def s_1_3(k: Kit):
-    r = k.one("""SELECT g.person_id, g.value, g.rule, g.alternatives FROM mdm.golden_attribute g WHERE g.attribute='dob' AND g.conflict ORDER BY g.person_id LIMIT 1""")
+def s_1_4(k: Kit):
+    pid = uc1_hero(k)
+    r = k.one("""SELECT g.person_id, g.value, g.rule, g.alternatives FROM mdm.golden_attribute g WHERE g.attribute='dob' AND g.conflict AND g.person_id=%s""", pid)
     if not r:
-        k.skip("no date-of-birth conflict in the loaded data")
+        k.skip("No date-of-birth disagreement yet: press 1.1 first")
     alts = r["alternatives"]
     k.ok(len(alts) >= 2 and len({a["value"] for a in alts}) >= 2, "Both values and both sources are kept", alternatives=alts)
     k.ok(bool(r["rule"]), "The rule that chose the master value is named", rule=r["rule"], chosen=r["value"])
@@ -332,13 +348,14 @@ def s_1_3(k: Kit):
     held = k.q("SELECT 1 FROM mdm.source_record WHERE person_id=%s AND source=%s AND dob::text=%s", r["person_id"], lost[0]["source"], lost[0]["value"])
     k.ok(bool(held), "The losing value is still held, unchanged, in the department's own record", source=lost[0]["source"], value=lost[0]["value"])
     before = k.person(r["person_id"])["dob"]
+    _drop_earlier_demo_ticket(k, r["person_id"], "date_of_birth")
     d = ops.raise_discrepancy(k.cur, r["person_id"], "date_of_birth", str(r["value"]), lost[0]["value"], "Demo: sources disagree", ACTOR, authoritative_system="crs")
     k.ok(d["status"] == "ROUTED" and d["authoritative_system"] == "crs", "The custodian (civil registration) is told through a routed discrepancy", id=d["id"])
     k.ok(k.person(r["person_id"])["dob"] == before, "The master record was not edited")
     k.ok(bool(k.one("SELECT 1 FROM mdm.dq_issue WHERE person_id=%s AND code='DOB_CONFLICT'", r["person_id"])), "The conflict is on the data-quality list")
 
 
-def s_1_4(k: Kit):
+def s_1_5(k: Kit):
     t = k.one("""SELECT t.id, t.candidates FROM mdm.review_task t WHERE t.status='OPEN' AND jsonb_array_length(t.candidates)>=2
                  AND (t.candidates->0->>'score')::float - (t.candidates->1->>'score')::float < 0.15 ORDER BY t.id LIMIT 1""")
     if not t:
@@ -351,7 +368,7 @@ def s_1_4(k: Kit):
     k.ok(any(a["action"] == "REVIEW_SEPARATE" for a in k.audit_rows(since=seq)), "The decision is in the audit log")
 
 
-def s_1_5(k: Kit):
+def s_1_6(k: Kit):
     r = k.one("""SELECT p.id FROM mdm.person p WHERE NOT EXISTS (SELECT 1 FROM mdm.source_record s WHERE s.person_id=p.id AND s.source='identity_reference')
                  AND COALESCE(p.birth_year,0) < 1990 ORDER BY p.id LIMIT 1""")
     if not r:
@@ -367,11 +384,16 @@ def s_1_5(k: Kit):
     k.ok("lower assurance" in (a.get("identity_basis") or ""), "The answer itself carries the lower-assurance label", identity_basis=a.get("identity_basis"))
 
 
-def s_1_6(k: Kit):
-    pid, token = cert_holder(k)
+def s_1_7(k: Kit):
+    pid = uc1_hero(k)
+    idr = k.one("SELECT source_rid FROM mdm.source_record WHERE person_id=%s AND source='identity_reference' ORDER BY id LIMIT 1", pid)
+    if not idr:
+        k.skip("Padmavathi Goud has no identity reference")
+    token = idr["source_rid"]
     before = k.person(pid)
     seq = k.audit_head()
-    d = wave3.my_report(k.cur, token, "address", None, f"H.No 9-9 Demo Street {k.tag}", "Demo: address on the ration card is out of date", "PORTAL", None, ACTOR)
+    _drop_earlier_demo_ticket(k, pid, "address")
+    d = wave3.my_report(k.cur, token, "address", None, "14 Indiramma Colony, Chityal, Chityal, Jayashankar Bhupalapally", "Demo: address on the ration card is out of date", "PORTAL", None, ACTOR)
     k.ok(d["status"] == "ROUTED", "A citizen's report becomes a correction ticket routed to the owning department", routed_to=d["routed_to_name"])
     k.ok(k.person(pid)["name"] == before["name"], "Nothing in the master record changed")
     res = ops.resolve_discrepancy(k.cur, d["id"], "CORRECTED_AT_SOURCE", ACTOR, "Demo: the department updated its own record")
