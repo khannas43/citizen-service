@@ -29,6 +29,31 @@ const STATUS_STYLE = {
   REMOVED: { color: '#dc2626', bg: '#fff5f5', border: '#fecaca' },
 }
 
+/** A plain explanation built from the record itself, for when the AI service is not running. It never says someone qualifies unless the record does. */
+export function plainExplanation(b) {
+  const name = b.personName ?? b.person_name ?? b.name ?? 'This person'
+  const scheme = b.schemeName ?? b.scheme_name ?? 'the scheme'
+  const first = {
+    IDENTIFIED: `${name} is identified for ${scheme}, which means the records suggest a possible match.`,
+    CONFIRMED: `${name} has permission recorded for ${scheme}.`,
+    ACTIVE: `${name} is receiving ${scheme}.`,
+    REMOVED: `${name} has been removed from ${scheme}.`,
+  }[b.status] ?? `${name} appears on ${scheme}.`
+  const raw = String(b.removalReason || b.eligibilityReason || '').trim()
+  const reason = raw && !/[.!?]$/.test(raw) ? `${raw}.` : raw
+  const facts = []
+  if (b.age) facts.push(`age ${b.age}`)
+  const caste = b.caste ?? b.casteCategory
+  if (caste) facts.push(`${caste} category`)
+  if (b.familyIncome) facts.push(`family income ${b.familyIncome}`)
+  const next = {
+    IDENTIFIED: "Nobody is enrolled automatically: an officer confirms only after the person's permission is given and any certificate problem is settled.",
+    CONFIRMED: 'Nothing is enrolled automatically.',
+    REMOVED: 'The checks have stopped and the audit trail is kept.',
+  }[b.status]
+  return [first, reason, facts.length ? `Recorded details: ${facts.join(', ')}.` : '', next].filter(Boolean).join(' ')
+}
+
 function eventTime(b) {
   return b.removedAt || b.confirmedAt || b.disbursedAt || b.identifiedAt || ''
 }
@@ -331,6 +356,7 @@ function BeneficiaryTableRow({
   gemmaActiveId,
   gemmaText,
   gemmaLoading,
+  gemmaSource,
 }) {
   const [auditEvents, setAuditEvents] = useState(null)
   const [auditLoading, setAuditLoading] = useState(false)
@@ -465,8 +491,8 @@ function BeneficiaryTableRow({
               {gemmaActiveId === b.id && (
                 <div className="bd-gemma-inline">
                   <div className="bd-gemma-inline-header">
-                    <span className="bd-gemma-inline-title">✨ AI Eligibility Explanation</span>
-                    <span className="bd-gemma-inline-model">Gemma 4 (8B) · on-premise · no data leaves the cluster</span>
+                    <span className="bd-gemma-inline-title">{gemmaSource === 'plain' ? '✨ Eligibility explanation' : '✨ AI Eligibility Explanation'}</span>
+                    <span className="bd-gemma-inline-model">{gemmaSource === 'plain' ? 'Plain explanation · built from this record · no AI model used' : 'Gemma 4 (8B) · on-premise · no data leaves the cluster'}</span>
                   </div>
                   {gemmaLoading ? (
                     <div className="bd-gemma-inline-loading">
@@ -536,6 +562,7 @@ export default function BeneficiaryDashboard() {
   const [gemmaPanel, setGemmaPanel] = useState(null)
   const [gemmaText, setGemmaText] = useState('')
   const [gemmaLoading, setGemmaLoading] = useState(false)
+  const [gemmaSource, setGemmaSource] = useState('ai')
 
   const selectedCount = selectedIds.size
 
@@ -743,6 +770,7 @@ export default function BeneficiaryDashboard() {
     setExpandedId(ben.id)
     setGemmaPanel(ben)
     setGemmaText('')
+    setGemmaSource('ai')
     setGemmaLoading(true)
     try {
       const res = await fetch(`${AI_BASE}/v1/explain/beneficiary`, {
@@ -760,9 +788,10 @@ export default function BeneficiaryDashboard() {
         }),
       })
       const data = res.ok ? await res.json() : null
-      setGemmaText(data?.explanation ?? 'Could not generate explanation.')
+      if (data?.explanation) { setGemmaText(data.explanation); setGemmaSource('ai') }
+      else { setGemmaText(plainExplanation(ben)); setGemmaSource('plain') }      // the AI service is not running or gave nothing: explain from the record
     } catch {
-      setGemmaText('Could not reach AI service.')
+      setGemmaText(plainExplanation(ben)); setGemmaSource('plain')
     } finally {
       setGemmaLoading(false)
     }
@@ -1012,6 +1041,7 @@ export default function BeneficiaryDashboard() {
                 gemmaActiveId={gemmaPanel?.id ?? null}
                 gemmaText={gemmaText}
                 gemmaLoading={gemmaLoading}
+                gemmaSource={gemmaSource}
               />
             ))}
           </tbody>
