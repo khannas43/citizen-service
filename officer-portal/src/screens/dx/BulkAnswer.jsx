@@ -74,7 +74,6 @@ export default function BulkAnswer({ systems, system: initial, onDone }) {
 
   return (
     <div>
-      <Banner tone="warn"><strong>{tr('Simulated.')}</strong> {tr('This stands in for a department sending its answers by file or batch. Every line is judged on its own by the same rules as a single answer; the good ones are recorded and the rest are explained, so one bad line never blocks the others.')}</Banner>
       <label className="dxk-field" style={{ marginTop: '0.75rem' }}><span>{tr('Department')}</span>
         <select value={system} onChange={(e) => { setSystem(e.target.value); setRes(null) }} aria-label={tr('Department for the bulk answer')}>
           <option value="">{tr('Choose a department')}</option>

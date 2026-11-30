@@ -46,7 +46,6 @@ export function SimulateAnswer({ notice, done }) {
   }
   return (
     <div>
-      <Banner tone="warn"><strong>{tr('Simulated.')}</strong> {tr('This stands in for {system_name}\'s own system, which is not connected in this build. It follows the same rules as a real answer by feed, and the record says it was simulated.', { system_name: notice.system_name })}</Banner>
       <div className="dxk-checks" role="radiogroup" aria-label={tr('The department\'s answer')} style={{ marginTop: '0.75rem' }}>
         {options.map((o) => (
           <label key={o} className="mdm-check"><input type="radio" name="outcome" checked={outcome === o} onChange={() => setOutcome(o)} /> {OUTCOME_TEXT[o] || o}</label>

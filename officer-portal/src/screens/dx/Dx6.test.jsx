@@ -99,7 +99,7 @@ describe('Department notices', () => {
     expect(screen.getAllByText('Overdue').length).toBeGreaterThan(1)                // the tile and the badge
     expect(screen.getByText('Not matched')).toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: 'Open' })[0])
-    expect(await screen.findByText(/stands in for Health's own system/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('Reject')).toBeInTheDocument()
     fireEvent.click(screen.getByLabelText('Reject'))
     const send = screen.getByRole('button', { name: 'Record this answer' })
     expect(send).toBeDisabled()                                    // a rejection needs a reason
@@ -149,7 +149,7 @@ describe('Answering in bulk', () => {
       '/x/notices': { total: 1, limit: 15, offset: 0, counts: { waiting: 1, overdue: 0, answered: 0, rejected: 0, total: 1 }, items: [notice()] },
     }, calls)
     render(<MemoryRouter><DxNotices /></MemoryRouter>)
-    fireEvent.click(await screen.findByRole('button', { name: 'Answer in bulk (simulated)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Answer in bulk' }))
     const record = await screen.findByRole('button', { name: /Record for/ })
     expect(record).toBeDisabled()                                      // no department yet
     fireEvent.change(screen.getByLabelText('Department for the bulk answer'), { target: { value: 'health' } })
@@ -175,7 +175,7 @@ describe('Answering in bulk', () => {
       '/x/notices': { total: 1, limit: 15, offset: 0, counts: { waiting: 1, overdue: 0, answered: 0, rejected: 0, total: 1 }, items: [notice()] },
     }, calls)
     render(<MemoryRouter><DxNotices /></MemoryRouter>)
-    fireEvent.click(await screen.findByRole('button', { name: 'Answer in bulk (simulated)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Answer in bulk' }))
     fireEvent.change(await screen.findByLabelText('Department for the bulk answer'), { target: { value: 'pds' } })
     fireEvent.click(screen.getByLabelText(/Answer from a file/))
     expect(screen.getByRole('button', { name: 'Download the open notices (CSV)' })).toBeEnabled()

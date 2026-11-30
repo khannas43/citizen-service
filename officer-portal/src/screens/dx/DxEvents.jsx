@@ -107,7 +107,7 @@ function Case({ id, back }) {
         </Card>
       )}
       <Drawer open={!!ans} onClose={() => setAns(null)} title={ans ? ans.use_name : ''} subtitle={ans ? `${ans.system_name} · demo stand-in for the department` : ''}>
-        {ans && <SimulateAnswer key={ans.id} notice={ans} done={(r) => { setAns(null); setMsg({ ok: true, text: tr('Recorded (simulated): {outcome}', { outcome: r.outcome.toLowerCase() }) + (r.reopened_proposal ? tr('. It went back to a person for review.') : '.') }); reload(); reloadNotices() }} />}
+        {ans && <SimulateAnswer key={ans.id} notice={ans} done={(r) => { setAns(null); setMsg({ ok: true, text: tr('Recorded: {outcome}', { outcome: r.outcome.toLowerCase() }) + (r.reopened_proposal ? tr('. It went back to a person for review.') : '.') }); reload(); reloadNotices() }} />}
       </Drawer>
 
       {f.consents.length > 0 && (

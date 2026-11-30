@@ -32,6 +32,9 @@ KINDS = ["REVIEW_DUPLICATE_BENEFIT", "REVIEW_CARD_MEMBER", "SETTLE_HOUSEHOLD_CON
 EXPECT = {"duplicate": "DUPLICATE_BENEFIT", "deadcard": "CARD_DEAD_ACTIVE", "conflict": "HOUSEHOLD_CONFLICT", "nohousehold": "NO_HOUSEHOLD", "clean": None}
 LOGIN = "XXXX-XXXX-2801"            # the housing applicant who can answer her own consent card in the citizen portal
 APPLICANT = "Meena Rathod"
+REG_PERSON = "28050001-0000-0000-0000-000000000001"     # her row in the family registry; the citizen sign-in looks the Aadhaar reference up there
+REG_FAMILY = "28050000-0000-0000-0000-000000000001"
+APPLICANT_MOBILE = "9876542801"
 APPLICANT_RID = PREFIX + "citizen-applicant"
 ELEMENTS = ["income_band", "residence", "household_benefit", "electricity_link", "land_holding", "duplicate_benefit"]
 
@@ -127,11 +130,27 @@ def apply(cur, tag: str, on: date) -> list[dict]:
     return out
 
 
+def _registry(cur, on: date):
+    """The citizen sign-in finds a person by Aadhaar reference in the family registry, so she needs a row there or login says 'not found'."""
+    _unregister(cur)
+    cur.execute("""INSERT INTO family_registry.person (id, name, dob, gender, aadhaar_ref, occupation, annual_income, caste_category, is_alive, mobile)
+                   VALUES (%s,%s,%s,'F',%s,'homemaker',0,'OBC',true,%s)""", (REG_PERSON, APPLICANT, date(on.year - 36, 1, 1), LOGIN, APPLICANT_MOBILE))
+    cur.execute("INSERT INTO family_registry.family (id, address, village, taluka, district) VALUES (%s,'Housing applicant, Medak','Medak','Medak','Medak')", (REG_FAMILY,))
+    cur.execute("INSERT INTO family_registry.family_member (family_id, person_id, relationship_to_head) VALUES (%s,%s,'HEAD')", (REG_FAMILY, REG_PERSON))
+
+
+def _unregister(cur):
+    cur.execute("DELETE FROM family_registry.family_member WHERE family_id=%s", (REG_FAMILY,))
+    cur.execute("DELETE FROM family_registry.person WHERE id=%s", (REG_PERSON,))
+    cur.execute("DELETE FROM family_registry.family WHERE id=%s", (REG_FAMILY,))
+
+
 def _citizen(cur, on: date) -> int:
     """An adult housing applicant with a sign-in (2801) and a housing consent that is still waiting for her answer."""
     from app import citizen, exchange
     pid = _person(cur, APPLICANT, age=36, gender="F", on=on)
     _rec(cur, pid, "housing", APPLICANT_RID, "APPLICATION", APPLICANT, {"status": "SUBMITTED"})
+    _registry(cur, on)
     citizen.link(cur, LOGIN, pid, ACTOR)
     exchange.request_consent(cur, pid, "HOUSEHOLD_BENEFIT", ACTOR, None)
     return pid
@@ -191,6 +210,7 @@ def _demo_people(cur) -> list[int]:
 
 
 def remove(cur) -> dict:
+    _unregister(cur)
     pids = _demo_people(cur)
     if not pids:
         return {"people": 0, "withdrawn": 0, "source_records": 0, "consents": 0}

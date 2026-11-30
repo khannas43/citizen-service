@@ -28,10 +28,10 @@ export default function DxNotices() {
   const n = open && data?.items.find((x) => x.id === open)
   return (
     <div className="mdm-hub">
-      <PageHeader icon="📨" title={tr('Department notices')}
+      <PageHeader icon="📨" title={tr('Department notices')} fullSubtitle
         subtitle={tr('What each department has been told to act on, how long it has, and what it answered. A department answers in its own system through its feed, or in the portal. A rejection always goes back to a person with the department\'s reason. Response times are set on the Response Times page.')} />
       <div className="dxk-actions" style={{ marginBottom: '0.75rem' }}>
-        <button type="button" className="btn-secondary" onClick={() => setBulk(true)}>{tr('Answer in bulk (simulated)')}</button>
+        <button type="button" className="btn-secondary" onClick={() => setBulk(true)}>{tr('Answer in bulk')}</button>
       </div>
       {msg && <Banner tone={msg.ok ? 'ok' : 'bad'}>{msg.text}</Banner>}
       <Stats items={[
@@ -83,7 +83,7 @@ export default function DxNotices() {
               {n.reopened_proposal && <button type="button" className="btn-secondary" onClick={() => nav('/dx/approvals')}>{tr('See the proposal sent back')}</button>}
             </div>
             {canAnswer(n)
-              ? <SimulateAnswer key={n.id} notice={n} done={(r) => { setOpen(null); setTick((x) => x + 1); setMsg({ ok: true, text: tr('Recorded (simulated): {outcome}', { outcome: r.outcome.toLowerCase() }) + (r.reopened_proposal ? tr('. It went back to a person for review.') : '.') }) }} />
+              ? <SimulateAnswer key={n.id} notice={n} done={(r) => { setOpen(null); setTick((x) => x + 1); setMsg({ ok: true, text: tr('Recorded: {outcome}', { outcome: r.outcome.toLowerCase() }) + (r.reopened_proposal ? tr('. It went back to a person for review.') : '.') }) }} />
               : <Banner tone="ok">{tr('This notice has been answered. The answer, the route and the department\'s reference are in the audit log.')}</Banner>}
           </div>
         )}
