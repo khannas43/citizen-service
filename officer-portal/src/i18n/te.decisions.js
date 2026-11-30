@@ -38,6 +38,8 @@ export default {
   "Department notices": "శాఖ నోటీసులు",
   "What each department has been told to act on, how long it has, and what it answered. A department answers in its own system through its feed, or in the portal. A rejection always goes back to a person with the department's reason. Response times are set on the Response Times page.": "ప్రతి శాఖ దేనిపై చర్య తీసుకోవాలని చెప్పబడింది, దానికి ఎంత సమయం ఉంది, వారు ఏమి సమాధానం ఇచ్చారు. శాఖ తన స్వంత వ్యవస్థలో ఫీడ్ ద్వారా లేదా పోర్టల్‌లో సమాధానం ఇస్తుంది. తిరస్కరణ ఎల్లప్పుడూ శాఖ ఇచ్చిన కారణంతో వ్యక్తికి తిరిగి వెళ్తుంది. ప్రతిస్పందన సమయాలు 'ప్రతిస్పందన సమయాలు' పేజీలో నిర్ణయించబడతాయి.",
   "Answer in bulk": "ఒకేసారి సమాధానం",
+  "B: routine, can be approved as a group": "B: సాధారణమైనవి, సమూహంగా ఆమోదించవచ్చు",
+  "C: needs a person to decide each one": "C: ప్రతిదాన్ని ఒక వ్యక్తి నిర్ణయించాలి",
   "No notices yet": "ఇంకా నోటీసులు లేవు",
   "A notice appears when a department is sent data with consent, or when an action for it is approved.": "సమ్మతితో శాఖకు డేటా పంపినప్పుడు లేదా దాని కోసం చర్య ఆమోదించినప్పుడు నోటీసు కనిపిస్తుంది.",
   "No notices match": "సరిపోలే నోటీసులు లేవు",

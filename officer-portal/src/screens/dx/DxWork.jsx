@@ -514,7 +514,7 @@ function GroupList() {
               options={[...new Set((data?.groups || []).flatMap((g) => g.systems || []))].map((s) => [s, s])} />
           )}
           <FilterSelect label={tr('Class')} value={risk} all={tr('Any class')} onChange={setRisk}
-            options={[['B', 'B'], ['C', 'C']]} />
+            options={[['B', tr('B: routine, can be approved as a group')], ['C', tr('C: needs a person to decide each one')]]} />
           <div className="dxk-filter"><span>{tr('Claimed')}</span>
             <Segmented label={tr('Claimed')} value={claimed} onChange={setClaimed}
               options={[{ value: 'any', label: tr('Anyone') }, { value: 'me', label: tr('Mine') }, { value: 'none', label: tr('Unclaimed') }]} /></div>
