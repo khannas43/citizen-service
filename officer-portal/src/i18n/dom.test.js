@@ -29,3 +29,15 @@ describe('text with numbers is swapped by shape', () => {
     setLang('en')
   })
 })
+
+describe('dates and data sentences', () => {
+  it('translates dates, death-on-card sentences and rule descriptions', () => {
+    document.body.innerHTML = '<p id="a">05 Nov 2026, 07:54 pm</p><p id="b">Death registered (on 2026-05-07) but the member is still ACTIVE on ration card TG-RC-1</p><p id="c">At least 80% of records should carry dob</p><p id="d">Open Approval Child 23ead6F</p>'
+    setLang('te'); translateTree(document.body)
+    expect(document.getElementById('a').textContent).toContain('నవంబర్')
+    expect(document.getElementById('b').textContent).toContain('రేషన్ కార్డు TG-RC-1')
+    expect(document.getElementById('c').textContent).toContain('పుట్టిన తేదీ')
+    expect(document.getElementById('d').textContent).toContain('తెరువు')
+    setLang('en')
+  })
+})
