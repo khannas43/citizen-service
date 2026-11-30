@@ -12,8 +12,8 @@
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search'
 const OSRM_URL = (import.meta.env && import.meta.env.VITE_OSRM_URL) || 'https://router.project-osrm.org'
 
-// Gujarat bounding box (left, top, right, bottom) used to keep place search local.
-const GUJARAT_VIEWBOX = '68.1,24.8,74.5,20.0'
+// Telangana bounding box (left, top, right, bottom) used to keep place search local.
+const STATE_VIEWBOX = '77.2,19.95,81.85,15.8'
 
 export function haversineKm(a, b) {
   const R = 6371
@@ -39,7 +39,7 @@ export function directionsUrl(dest, origin) {
 }
 
 function shortLabel(displayName) {
-  // "Navrangpura, Ahmedabad, Ahmedabad District, Gujarat, 380009, India" -> first three parts
+  // "Secunderabad, Hyderabad, Hyderabad District, Telangana, 500003, India" -> first three parts
   return String(displayName || '').split(',').slice(0, 3).map((s) => s.trim()).filter(Boolean).join(', ')
 }
 
@@ -51,7 +51,7 @@ export async function geocodePlace(query, signal) {
     q,
     format: 'jsonv2',
     countrycodes: 'in',
-    viewbox: GUJARAT_VIEWBOX,
+    viewbox: STATE_VIEWBOX,
     bounded: '1',
     limit: '5',
   })
