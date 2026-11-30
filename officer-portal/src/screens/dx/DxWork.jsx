@@ -389,20 +389,27 @@ const DECISION_NOTE = {
   HOUSEHOLD_CONFLICT: 'Each item is decided by a person, one at a time, with a reason. There is no approve all for these.',
 }
 
-function TriageDrawer({ reason, open, onClose, onDone, minChars = 10 }) {
+function TriageDrawer({ reason, open, onClose, onDone, minChars = 10, picks = [], filters = {} }) {
   const [item, setItem] = useState(null)
+  const [queue, setQueue] = useState([])
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
+  // Rows the officer ticked are reviewed first, in the order shown. With nothing ticked, the next unclaimed item in the group (within the search and filters) comes up.
   const loadNext = () => {
     setErr(''); setNote('')
-    mdm('/x/work/items', { params: { reason, claimed: 'none', limit: 1 } })
+    if (queue.length) { setItem(queue[0]); setQueue((q) => q.slice(1)); return }
+    mdm('/x/work/items', { params: { reason, claimed: 'none', limit: 1, ...filters } })
       .then((d) => setItem(d.items?.[0] || null))
       .catch((e) => setErr(e.message))
   }
 
-  useEffect(() => { if (open) loadNext() }, [open, reason]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!open) return
+    setErr(''); setNote('')
+    if (picks.length) { setItem(picks[0]); setQueue(picks.slice(1)) } else { setQueue([]); loadNext() }
+  }, [open, reason]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return undefined
@@ -708,7 +715,7 @@ function GroupPage() {
           : <LinkReview key={keyOf(open)} item={open} minChars={minChars} onDecided={afterDecision} onNext={nextItem} />)}
       </Drawer>
       <BatchDialog reason={reason} open={batchOpen} onClose={() => setBatchOpen(false)} onDone={reload} />
-      <TriageDrawer reason={reason} open={triageOpen} onClose={() => setTriageOpen(false)} onDone={reload} minChars={minChars} />
+      <TriageDrawer reason={reason} open={triageOpen} picks={rows.filter((r) => selected[keyOf(r)])} filters={{ system: system || department || undefined, q: q.trim() || undefined }} onClose={() => setTriageOpen(false)} onDone={reload} minChars={minChars} />
     </div>
   )
 }
