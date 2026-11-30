@@ -445,7 +445,8 @@
     "casteCert": "Caste Certificate",
     "incomeCert": "Income Certificate",
     "domicileCert": "Domicile Certificate",
-    "marriageCert": "Marriage Certificate"
+    "marriageCert": "Marriage Certificate",
+    "status": "Status"
   },
   "notifications": {
     "title": "Notification Hub",
@@ -1437,5 +1438,21 @@
       },
       "note": "This is only a notice. Nothing has been applied to you automatically, and you do not need to do anything now. If any detail here is wrong, tell the officer who contacts you or visit your nearest help centre."
     }
+  },
+  "records": {
+    "title": "My department records",
+    "intro": "What each department holds about you: your connections, cards and applications, the history of bills and payments, and any benefit you receive.",
+    "addressTitle": "Your address on record",
+    "noAddress": "No address on record yet",
+    "heldBy": "Addresses held by departments",
+    "none": "No department records are linked to you yet.",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "count": "{{count}} record(s)",
+    "totals": "Totals",
+    "benefits": "Benefits received",
+    "held": "Details supplied by the department",
+    "from": "From",
+    "asOf": "as of"
   }
 }

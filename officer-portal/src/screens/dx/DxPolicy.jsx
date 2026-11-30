@@ -25,6 +25,7 @@ export const show = (key, v) => {
   if (key === 'income_band_edges') return v.map((x) => `${x / 100000} lakh`).join(', ')
   if (key === 'rationale_required_kinds') return v.length ? v.map((k) => KIND_NAMES[k] || k).join(', ') : 'None'
   if (key === 'parent_confirm_requires_couple') return v ? tr('Yes') : tr('No')
+  if (v && typeof v === 'object' && !Array.isArray(v)) return Object.entries(v).map(([k, n]) => `${k.replace(/_/g, ' ').toLowerCase()}: ${n}`).join(', ')
   return String(v)
 }
 

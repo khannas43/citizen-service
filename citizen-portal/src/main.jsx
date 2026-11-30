@@ -8,6 +8,7 @@ import '@fontsource/noto-sans-telugu/700.css'
 import './i18n'
 import './index.css'
 import App from './App.jsx'
+import { startDomTranslation } from './domTranslate'
 
 class BootErrorBoundary extends Component {
   constructor(props) {
@@ -40,3 +41,5 @@ createRoot(document.getElementById('root')).render(
     </BootErrorBoundary>
   </StrictMode>,
 )
+
+startDomTranslation()

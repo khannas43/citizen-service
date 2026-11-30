@@ -17,3 +17,15 @@ describe('plain English text is swapped for Telugu when Telugu is on', () => {
     expect(document.getElementById('c').getAttribute('placeholder')).toBe(k)
   })
 })
+
+describe('text with numbers is swapped by shape', () => {
+  it('translates the repeated shapes', () => {
+    document.body.innerHTML = '<p id="a">Age 42 ≥ 18 (minimum) — SON</p><p id="b">granted 26 · expired 383</p><p id="c">consent granted (1,088)</p>'
+    setLang('te'); translateTree(document.body)
+    expect(document.getElementById('a').textContent).toContain('వయస్సు 42')
+    expect(document.getElementById('b').textContent).toContain('మంజూరైనవి 26')
+    expect(document.getElementById('c').textContent).toContain('(1,088)')
+    expect(document.getElementById('c').textContent).not.toContain('consent')
+    setLang('en')
+  })
+})
