@@ -9,7 +9,7 @@ import { tr, tObj } from '../../i18n/lang'
 const PARAM = { limit: ['Income limit (rupees a year)', '200000'], category: ['Category', 'OBC'], years: ['Age in years', '18'] }
 
 const MEANING = tObj({
-  ANSWERED: 'The department gets a yes or no, or a band, and how long it holds.',
+  ANSWERED: 'The department gets a simple answer: yes or no, or a range such as up to 1 lakh. The answer is valid only for a short time.',
   NO_RECORD: 'Nothing is held about this person. It is not a "no", and for a death it does not mean the person is alive.',
   DENIED_NO_CONSENT: 'The person has not agreed to this purpose. Nothing was looked up.',
   DENIED_POLICY: 'Policy does not allow this department to ask this question for this purpose.',

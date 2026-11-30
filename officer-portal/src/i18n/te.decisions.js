@@ -354,7 +354,7 @@ export default {
   "What is asked": "ఏమి అడుగుతున్నారు",
   "A token that nobody holds, such as IDR-4F8A2C91D7B3, gives the answer \"No record\".": "IDR-4F8A2C91D7B3 వంటి ఎవరి వద్దా లేని టోకెన్‌కు జవాబు \"రికార్డు లేదు\".",
   "What the answers mean": "జవాబుల అర్థం",
-  "The department gets a yes or no, or a band, and how long it holds.": "శాఖకు అవును లేదా కాదు, లేదా ఒక శ్రేణి, అది ఎంతకాలం చెల్లుతుందో వస్తుంది.",
+  "The department gets a simple answer: yes or no, or a range such as up to 1 lakh. The answer is valid only for a short time.": "శాఖకు సరళమైన సమాధానం వస్తుంది: అవును లేదా కాదు, లేదా ఒక లక్ష వరకు వంటి పరిధి. ఈ సమాధానం కొద్ది సమయం వరకు మాత్రమే చెల్లుతుంది.",
   "Nothing is held about this person. It is not a \"no\", and for a death it does not mean the person is alive.": "ఈ వ్యక్తి గురించి ఏమీ లేదు. ఇది \"కాదు\" కాదు; మరణం విషయంలో వ్యక్తి సజీవుడని అర్థం కాదు.",
   "The person has not agreed to this purpose. Nothing was looked up.": "ఈ ప్రయోజనానికి వ్యక్తి అంగీకరించలేదు. ఏదీ వెతకలేదు.",
   "Policy does not allow this department to ask this question for this purpose.": "ఈ ప్రయోజనం కోసం ఈ శాఖ ఈ ప్రశ్న అడగడానికి విధానం అనుమతించదు.",
