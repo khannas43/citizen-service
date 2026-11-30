@@ -16,6 +16,25 @@ import { PartyName } from '../dx/PartyKit'
 import { tr, tObj, getLang } from '../../i18n/lang'
 import { Name, Nm, Pl } from '../../i18n/mt'
 
+const CONFLICT_ATTR = { DOB_CONFLICT: 'dob', GENDER_CONFLICT: 'gender', NAME_CONFLICT: 'name' }
+
+/** For a "departments disagree" issue: which department holds which value, so the officer knows whom to ask. */
+function WhoSays({ attr }) {
+  if (!attr || !attr.alternatives?.length) return null
+  const seen = new Set()
+  const rows = attr.alternatives.filter((x) => { const k = `${x.source}|${x.value}`; if (seen.has(k)) return false; seen.add(k); return true })
+  return (
+    <ul className="mdm-plain" style={{ margin: '0.25rem 0 0 1.5rem' }}>
+      {rows.map((x) => (
+        <li key={`${x.source}|${x.value}`}>
+          {x.source.replace(/_/g, ' ')}: <strong>{x.value || '—'}</strong>
+          {attr.chosen_source === x.source && String(attr.value) === String(x.value) && <> <span className="mdm-sub">({tr('shown in the golden record')})</span></>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const ATTR_LABEL = tObj({ name: 'Name', dob: 'Date of birth', birth_year: 'Year of birth', gender: 'Gender', address: 'Address', date_of_death: 'Date of death' })
 const SPOUSE_NOTE = 'The spouse is taken from the marriage register where it has one, otherwise from the household (ration card).'
 
@@ -164,6 +183,7 @@ export default function Person360({ id, back, openPerson }) {
               <li key={i.id}>
                 <Badge tone={i.severity === 'HIGH' ? 'bad' : i.severity === 'MEDIUM' ? 'warn' : 'neutral'}>{i.severity === 'HIGH' ? 'High' : i.severity === 'MEDIUM' ? 'Medium' : 'Low'}</Badge>{' '}
                 <strong>{dqLabel(i.code)}.</strong> {i.detail} {i.status === 'CORRECTION_REQUESTED' && <Badge tone="info">{tr('Correction requested')}</Badge>}
+                <WhoSays attr={d.attributes.find((a) => a.attribute === CONFLICT_ATTR[i.code])} />
               </li>
             ))}
           </ul>

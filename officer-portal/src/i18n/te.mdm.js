@@ -74,6 +74,7 @@ export default {
  "Department records ({length})": "శాఖ రికార్డులు ({length})",
  "Department systems": "శాఖ వ్యవస్థలు",
  "Departments differ": "శాఖల మధ్య తేడా ఉంది",
+ "shown in the golden record": "గోల్డెన్ రికార్డ్‌లో చూపబడింది",
  "Departments disagree on date of birth": "పుట్టిన తేదీపై శాఖలు ఏకీభవించడం లేదు",
  "Departments disagree on gender": "లింగంపై శాఖలు ఏకీభవించడం లేదు",
  "Detail": "వివరాలు",
