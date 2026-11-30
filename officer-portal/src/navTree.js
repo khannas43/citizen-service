@@ -123,6 +123,7 @@ export const DEMO_JOURNEYS = [
       { label: 'A land record that is out of date', who: 'Officer', to: '/dx/verify' },
       { label: 'See the housing row', who: 'Officer', to: '/dx/control' },
       { label: 'The applicant answers the housing consent', who: 'Meena', to: 'approvals', citizen: true },
+      { label: 'After she allows, the housing check runs on her', who: 'Officer', to: '/dx/verify' },
     ],
   },
 ]

@@ -988,7 +988,9 @@ def s_5_1(k: Kit):
     sc = out.get("showcase") or {}
     k.ok(len(sc) == 4, "Four real people are ready for the harder cases, each with a housing consent granted, so they can be asked live on the Verification screen",
          people={c: v["name"] for c, v in sc.items()})
-    k.info("Next: Decisions > Work queue shows the four housing groups. Sign in to the citizen portal as 2801 to answer the housing consent.")
+    mid = k.one("SELECT mdm_id FROM mdm.person WHERE id=%s", out["applicant"])
+    k.info(f"{demo_uc5_story.APPLICANT} is {mid['mdm_id']} (use this to pick her on the Verification screen, step 12).")
+    k.info("Next: Decisions > Work queue shows the four housing groups. Sign in to the citizen portal as 2801 to answer the housing consent (step 11), then ask about her as the officer (step 12).")
 
 
 def s_4_5(k: Kit):
