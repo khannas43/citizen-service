@@ -125,33 +125,33 @@ def _suite_for(source: str, gxe, n: int, has_asof: bool = True, cfg: dict | None
         ex.append(exp)
 
     ns = c["name_share"]
-    add(gxe.ExpectTableRowCountToBeBetween(min_value=1), CRITICAL, "The feed delivered at least one record", "row_count", "feed")
-    add(gxe.ExpectColumnValuesToNotBeNull(column="source_rid"), CRITICAL, "Every record carries its department's own key", "rid_present")
-    add(gxe.ExpectColumnValuesToBeUnique(column="source_rid"), CRITICAL, "No record key appears twice", "rid_unique")
-    add(gxe.ExpectColumnValuesToMatchRegex(column="source_rid", regex=RID[source]), CRITICAL, "Record keys follow the department's key format", "rid_format")
-    add(gxe.ExpectColumnValuesToNotBeNull(column="name", mostly=ns), CRITICAL, f"{_pc(ns)} of records have a name", "name_present", tolerance=1 - ns)
+    add(gxe.ExpectTableRowCountToBeBetween(min_value=1), CRITICAL, "The feed should deliver at least one record", "row_count", "feed")
+    add(gxe.ExpectColumnValuesToNotBeNull(column="source_rid"), CRITICAL, "Every record should carry its department's own key", "rid_present")
+    add(gxe.ExpectColumnValuesToBeUnique(column="source_rid"), CRITICAL, "No record key should appear twice", "rid_unique")
+    add(gxe.ExpectColumnValuesToMatchRegex(column="source_rid", regex=RID[source]), CRITICAL, "Record keys should follow the department's key format", "rid_format")
+    add(gxe.ExpectColumnValuesToNotBeNull(column="name", mostly=ns), CRITICAL, f"At least {_pc(ns)} of records should have a name", "name_present", tolerance=1 - ns)
     add(gxe.ExpectColumnValueLengthsToBeBetween(column="name", min_value=c["name_min"], max_value=c["name_max"], mostly=ns), CRITICAL,
-        f"Names are between {c['name_min']} and {c['name_max']} characters", "name_length", tolerance=1 - ns)
-    add(gxe.ExpectColumnValuesToBeInSet(column="gender", value_set=["M", "F", "T", "N"]), CRITICAL, "Gender, where given, is M, F, T (transgender) or N (not disclosed)", "gender_valid")
+        f"Names should be between {c['name_min']} and {c['name_max']} characters", "name_length", tolerance=1 - ns)
+    add(gxe.ExpectColumnValuesToBeInSet(column="gender", value_set=["M", "F", "T", "N"]), CRITICAL, "Gender, where given, should be M, F, T (transgender) or N (not disclosed)", "gender_valid")
     add(gxe.ExpectColumnValuesToBeBetween(column="dob_year", min_value=c["min_birth_year"], max_value=REF_DATE.year, mostly=1.0), CRITICAL,
-        f"Dates of birth fall between {c['min_birth_year']} and today", "dob_range")
-    add(gxe.ExpectColumnValuesToBeBetween(column="age", min_value=0, max_value=c["max_age"]), CRITICAL, f"Ages are between 0 and {c['max_age']}", "age_range")
+        f"Dates of birth should fall between {c['min_birth_year']} and today", "dob_range")
+    add(gxe.ExpectColumnValuesToBeBetween(column="age", min_value=0, max_value=c["max_age"]), CRITICAL, f"Ages should be between 0 and {c['max_age']}", "age_range")
     add(gxe.ExpectColumnValuesToBeBetween(column="birth_year", min_value=c["min_birth_year"], max_value=REF_DATE.year), CRITICAL,
-        f"Years of birth fall between {c['min_birth_year']} and today", "birth_year_range")
-    add(gxe.ExpectColumnValuesToMatchRegex(column="as_of", regex=r"^\d{4}-\d{2}-\d{2}"), CRITICAL, "As-of dates, where given, are written as dates", "asof_format")
+        f"Years of birth should fall between {c['min_birth_year']} and today", "birth_year_range")
+    add(gxe.ExpectColumnValuesToMatchRegex(column="as_of", regex=r"^\d{4}-\d{2}-\d{2}"), CRITICAL, "As-of dates, where given, should be written as dates", "asof_format")
     if "completeness" not in off:
         for col, share in FIELDS.get(source, {}).items():
             share = c["completeness_share"] if c["completeness_share"] is not None else share
-            add(gxe.ExpectColumnValuesToNotBeNull(column=col, mostly=share), ADVISORY, f"At least {round(share * 100)}% of records carry {LABEL.get(col, col)}",
+            add(gxe.ExpectColumnValuesToNotBeNull(column=col, mostly=share), ADVISORY, f"At least {round(share * 100)}% of records should carry {LABEL.get(col, col)}",
                 f"complete:{col}", tolerance=1 - share)
     hours = SOURCE_INFO.get(source, ("", "", 24))[2]
     window_days = c["freshness_days"] if c["freshness_days"] is not None else ((hours / 24) if hours else 30)    # event feed: nothing older than a month
     if has_asof and "freshness" not in off:
         add(gxe.ExpectColumnMaxToBeBetween(column="as_of_day", min_value=(REF_DATE - date(1970, 1, 1)).days - window_days, max_value=(REF_DATE - date(1970, 1, 1)).days + 1),
-            ADVISORY, f"The latest record is no older than the feed's refresh window ({round(window_days)} day{'s' if round(window_days) != 1 else ''})", "freshness", "feed")
+            ADVISORY, f"The latest record should be no older than the feed's refresh window ({round(window_days)} day{'s' if round(window_days) != 1 else ''})", "freshness", "feed")
     if source not in ("student_portal", "housing", "revenue_land", "electricity", "revenue_certificates", "water_board") and "repeats" not in off:
         dup = gxe.ExpectCompoundColumnsToBeUnique(column_list=["name", "dob", "district"], mostly=0.99, row_condition="dob.notnull() and district.notnull()", condition_parser="pandas")
-        add(dup, ADVISORY, "The same name, birth date and district is not repeated within the feed", "repeats", tolerance=0.01)
+        add(dup, ADVISORY, "The same name, birth date and district should not be repeated within the feed", "repeats", tolerance=0.01)
     return ex
 
 
