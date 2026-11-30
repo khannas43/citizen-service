@@ -48,7 +48,7 @@ export const DEMO_JOURNEYS = [
       { label: 'Her family and household', who: 'Officer', to: '/mdm?tab=people', run: '1.3' },
       { label: 'Two departments disagree on her date of birth', who: 'Officer', to: '/dx/lineage?tab=person', run: '1.4' },
       { label: 'A doubtful match goes to a person', who: 'Officer', to: '/mdm?tab=review', run: '1.5' },
-      { label: 'A person with no identity reference', who: 'Officer', to: '/dx/scenarios?uc=uc1', run: '1.6' },
+      { label: 'A person with no identity reference', who: 'Officer', to: '/mdm?tab=people' },
       { label: 'Padmavathi confirms her date of birth', who: 'Padmavathi', to: 'approvals', citizen: true },
       { label: 'Her confirmation waits for a steward', who: 'Officer', to: '/dx/work' },
       { label: 'Yellavva says her name is wrong', who: 'Yellavva', to: 'approvals', citizen: true },
