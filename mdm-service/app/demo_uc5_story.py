@@ -137,13 +137,48 @@ def _citizen(cur, on: date) -> int:
     return pid
 
 
+def showcase(cur) -> dict:
+    """The harder cases, on real people from the loaded data, each with a housing consent already granted so the officer can ask live
+    on the Verification screen. The same person every time (lowest id). Returns {case: {"person_id", "name", "mdm_id"}}."""
+    from app.survivorship import REF_DATE
+    q = {
+        "electricity": """SELECT DISTINCT s.person_id FROM mdm.source_record s WHERE s.source='pds_view' AND s.ration_card IS NOT NULL AND s.person_id IS NOT NULL
+                          AND NOT EXISTS (SELECT 1 FROM mdm.source_record e WHERE e.person_id=s.person_id AND e.source='electricity')
+                          AND EXISTS (SELECT 1 FROM mdm.source_record s2 JOIN mdm.source_record e2 ON e2.person_id=s2.person_id AND e2.source='electricity'
+                                      WHERE s2.source='pds_view' AND s2.ration_card=s.ration_card) ORDER BY s.person_id LIMIT 1""",
+        "three_sources": """SELECT s.person_id FROM mdm.source_record s WHERE s.source='housing' AND s.person_id IS NOT NULL AND s.source_rid NOT LIKE 'DEMO-UC5-%%'
+                            AND EXISTS (SELECT 1 FROM mdm.source_record p WHERE p.person_id=s.person_id AND p.source='pds_view')
+                            AND NOT EXISTS (SELECT 1 FROM mdm.proposal x WHERE x.person_id=s.person_id AND x.status='PROPOSED') ORDER BY s.person_id LIMIT 1""",
+        "tenant": """SELECT s.person_id FROM mdm.source_record s WHERE s.source='pds_view' AND s.payload->>'tenant'='Y' AND s.person_id IS NOT NULL ORDER BY s.person_id LIMIT 1""",
+        "stale_land": """SELECT person_id FROM mdm.source_record WHERE source='revenue_land' AND person_id IS NOT NULL
+                         GROUP BY person_id HAVING max(left(coalesce(payload->>'last_updated',''),10)) <> ''
+                            AND max(left(coalesce(payload->>'last_updated',''),10))::date < %s::date ORDER BY person_id LIMIT 1""",
+    }
+    out = {}
+    for case, sql in q.items():
+        cur.execute(sql, (REF_DATE - timedelta(days=366),) if case == "stale_land" else None)
+        r = cur.fetchone()
+        if not r:
+            continue
+        pid = r["person_id"]
+        from app import exchange
+        cur.execute("SELECT id FROM mdm.consent WHERE person_id=%s AND purpose='HOUSEHOLD_BENEFIT' AND status='GRANTED'", (pid,))
+        for c in cur.fetchall():
+            exchange.revoke(cur, c["id"], ACTOR, note="demo showcase refresh")
+        _grant(cur, pid)
+        cur.execute("SELECT name, mdm_id FROM mdm.person WHERE id=%s", (pid,))
+        n = cur.fetchone()
+        out[case] = {"person_id": pid, "name": n["name"], "mdm_id": n["mdm_id"]}
+    return out
+
+
 def plant(cur, actor: str = ACTOR) -> dict:
     """Runner entry point: clears any earlier UC5 demo cases, plants the five household cases and the housing applicant with her sign-in."""
     from app.survivorship import REF_DATE
     remove(cur)
     res = apply(cur, _tag(), REF_DATE)
     applicant = _citizen(cur, REF_DATE)
-    return {"cases": res, "applicant": applicant, "login": LOGIN}
+    return {"cases": res, "applicant": applicant, "login": LOGIN, "showcase": showcase(cur)}
 
 
 def clear(cur) -> dict:

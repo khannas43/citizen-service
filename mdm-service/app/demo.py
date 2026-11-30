@@ -985,6 +985,9 @@ def s_5_1(k: Kit):
     ap = citizen.list_approvals(k.cur, demo_uc5_story.LOGIN)
     cards = [i for i in ap["items"] if i.get("status") == "PENDING"]
     k.ok(len(cards) >= 1, f"{demo_uc5_story.APPLICANT}, signed in as {demo_uc5_story.LOGIN}, has a housing consent card waiting for her answer", cards=len(cards))
+    sc = out.get("showcase") or {}
+    k.ok(len(sc) == 4, "Four real people are ready for the harder cases, each with a housing consent granted, so they can be asked live on the Verification screen",
+         people={c: v["name"] for c, v in sc.items()})
     k.info("Next: Decisions > Work queue shows the four housing groups. Sign in to the citizen portal as 2801 to answer the housing consent.")
 
 

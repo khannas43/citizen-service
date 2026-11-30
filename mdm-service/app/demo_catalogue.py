@@ -40,7 +40,7 @@ SCENARIOS = [
     ('4.6', 'UC4', '+', 'The applicant turns 18', 'Guardian consent ending, notification, new consent from the individual'),
     ('4.7', 'UC4', '=', 'Live step: the student turns 18', 'Her date of birth moves so she is 18 now; the next daily check hands consent over to her'),
     ('4.8', 'UC4', '-', 'Consent is withdrawn mid-application', 'Before-and-after view: what stopped, what remains, and the purge evidence'),
-    ('5.1', 'UC5', '=', 'Live step: plant the five housing cases and a housing applicant', 'Four work queue groups and one clean case; the applicant (sign-in 2801) has a housing consent card waiting'),
+    ('5.1', 'UC5', '=', 'Live step: plant the five housing cases and a housing applicant', 'Four work queue groups and one clean case; the applicant (sign-in 2801) has a housing consent card waiting; four real people are ready to be asked live on the Verification screen'),
     ('5.2', 'UC5', '+', 'A housing application checks existing housing benefit and land or property holdings across systems', 'One composed answer, per-source breakdown, and audit entries showing no bulk transfer'),
     ('5.3', 'UC5', '-', 'A possible duplicate benefit is detected', "Alert with minimal content, and the other department's decision step"),
     ('5.4', 'UC5', '+', 'An electricity connection is linked to a household for an eligibility check', 'Linkage explanation: basis, confidence, and what would raise it'),
