@@ -75,6 +75,16 @@ export const LANDING_LOCALES = {
     heroTitle2: 'Every Citizen.',
     heroTitle3: 'Every Service.',
     heroDesc: 'Apply for certificates, discover scheme benefits, track applications in real-time, and access 500+ government services — in Telugu or English, on your phone or computer, from anywhere in Telangana.',
+    cardVerified: 'e-KYC verified',
+    cardApplication: 'Application #',
+    cardReady: 'Certificate ready within a day',
+    cards: [
+      { title: 'Income Certificate', status: 'In review' },
+      { title: 'Senior Citizen Card', status: 'Approved' },
+      { title: 'Residence Certificate', status: 'Processing' },
+      { title: 'BC Scholarship (ePASS)', status: 'Under verification' },
+      { title: 'Caste Certificate', status: 'Approved' },
+    ],
     heroPills: ['Telugu + English', 'Android App', 'AI-Powered', '24h Delivery'],
     stats: [
       { n: '33', l: 'Districts' },
@@ -215,6 +225,16 @@ export const LANDING_LOCALES = {
     heroTitle2: 'ప్రతి పౌరుడికి.',
     heroTitle3: 'ప్రతి సేవ.',
     heroDesc: 'సర్టిఫికెట్లకు దరఖాస్తు చేయండి, పథక ప్రయోజనాలను తెలుసుకోండి, దరఖాస్తులను నిజ సమయంలో ట్రాక్ చేయండి మరియు ప్రభుత్వ సేవలను పొందండి — తెలుగు లేదా ఇంగ్లీష్‌లో, మీ ఫోన్ లేదా కంప్యూటర్‌లో, తెలంగాణలో ఎక్కడి నుండైనా.',
+    cardVerified: 'e-KYC ధృవీకరించబడింది',
+    cardApplication: 'దరఖాస్తు #',
+    cardReady: 'సర్టిఫికెట్ ఒక రోజులో సిద్ధం',
+    cards: [
+      { title: 'ఆదాయ ధృవీకరణ పత్రం', status: 'సమీక్షలో' },
+      { title: 'సీనియర్ సిటిజన్ కార్డు', status: 'ఆమోదించబడింది' },
+      { title: 'నివాస ధృవీకరణ పత్రం', status: 'ప్రాసెస్ అవుతోంది' },
+      { title: 'BC స్కాలర్‌షిప్ (ePASS)', status: 'ధృవీకరణలో' },
+      { title: 'కుల ధృవీకరణ పత్రం', status: 'ఆమోదించబడింది' },
+    ],
     heroPills: ['తెలుగు + ఇంగ్లీష్', 'Android యాప్', 'AI ఆధారిత', '24 గంటల డెలివరీ'],
     stats: [
       { n: '33', l: 'జిల్లాలు' },

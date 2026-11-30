@@ -78,20 +78,21 @@ function HeaderNavLink({ item }) {
   return <Link to={item.to} className={cls}>{item.label}</Link>
 }
 
-function ApplicationCard({ card }) {
+function ApplicationCard({ card, t, index }) {
+  const text = t.cards[index % t.cards.length]
   const fillClass = card.pct === 100 ? 'status-done' : card.variant === 'blue' ? 'status-blue' : ''
   const dotClass = card.variant === 'green' || card.pct === 100 ? 'dot-green' : card.variant === 'blue' ? 'dot-blue' : ''
   return (
     <div className={`hero-center-card${card.variant ? ` card-${card.variant}` : ''}`}>
       <div className="top-row">
         <div className="avatar">{card.emoji}</div>
-        <span className="verified"><i className="ti ti-circle-check" aria-hidden="true" /> e-KYC verified</span>
+        <span className="verified"><i className="ti ti-circle-check" aria-hidden="true" /> {t.cardVerified}</span>
       </div>
-      <h4>{card.title}</h4>
-      <div className="id">Application #{card.appId}</div>
+      <h4>{text.title}</h4>
+      <div className="id">{t.cardApplication}{card.appId}</div>
       <div className="progress-track"><div className={`progress-fill ${fillClass}`} style={{ width: `${card.pct}%` }} /></div>
-      <div className="progress-label"><span>{card.statusLabel}</span><span>{card.pct}%</span></div>
-      <div className="status-line"><span className={`dot ${dotClass}`} />{card.ready}</div>
+      <div className="progress-label"><span>{text.status}</span><span>{card.pct}%</span></div>
+      <div className="status-line"><span className={`dot ${dotClass}`} />{t.cardReady}</div>
     </div>
   )
 }
@@ -576,7 +577,7 @@ export default function LandingPage() {
                 <div className="hero-carousel">
                   <div className="hero-carousel-track">
                     {CAROUSEL_CARDS.map((card, i) => (
-                      <ApplicationCard key={`${card.appId}-${i}`} card={card} />
+                      <ApplicationCard key={`${card.appId}-${i}`} card={card} t={t} index={i} />
                     ))}
                   </div>
                 </div>
