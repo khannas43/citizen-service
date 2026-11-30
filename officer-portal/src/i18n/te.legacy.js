@@ -1,7 +1,7 @@
 // Telugu for text on screens that were written before the Telugu work (older screens, Demo menu, tour and story pages, notes).
 // The English text is the key. A runtime step (dom.js) swaps text that matches a key exactly. Machine-assisted draft: have a Telugu reader review it.
 export default {
-  "Ten systems hand in records: civil registration, identity reference, pension MIS, revenue certificates and land, civil supplies (PDS), education, marriage register, electricity, housing.": "పది వ్యవస్థలు రికార్డులను అందిస్తాయి: పౌర నమోదు, గుర్తింపు సూచిక, పెన్షన్ MIS, రెవెన్యూ ధృవపత్రాలు మరియు భూమి, పౌర సరఫరాలు (PDS), విద్య, వివాహ నమోదు, విద్యుత్, గృహనిర్మాణం.",
+  "Eleven systems hand in records: civil registration, identity reference, pension MIS, revenue certificates and land, civil supplies (PDS), education, marriage register, electricity, housing, water supply board.": "పదకొండు వ్యవస్థలు రికార్డులను అందిస్తాయి: పౌర నమోదు, గుర్తింపు సూచిక, పెన్షన్ MIS, రెవెన్యూ ధృవపత్రాలు మరియు భూమి, పౌర సరఫరాలు (PDS), విద్య, వివాహ నమోదు, విద్యుత్, గృహనిర్మాణం, నీటి సరఫరా బోర్డు.",
   "Stays in the department system": "శాఖ వ్యవస్థలోనే ఉంటుంది",
   "Check on arrival": "వచ్చిన వెంటనే తనిఖీ",
   "Each feed is tested against its own contract with Great Expectations: keys present and well formed, values possible, expected fields filled, data current.": "ప్రతి ఫీడ్‌ను దాని స్వంత ఒప్పందంతో Great Expectations ద్వారా పరీక్షిస్తారు: కీలు ఉన్నాయా, సరైన రూపంలో ఉన్నాయా, విలువలు సాధ్యమేనా, అవసరమైన ఫీల్డ్‌లు నిండాయా, డేటా తాజాగా ఉందా.",
@@ -224,7 +224,7 @@ export default {
   "Add this rule": "ఈ నియమాన్ని జోడించండి",
   "Temporary rows removed": "తాత్కాలిక వరుసలు తొలగించబడ్డాయి",
   "One person is held by several departments under different spellings. The platform recognises them as one, shows who said what, and asks a steward when it is not sure.": "ఒక వ్యక్తి అనేక శాఖల వద్ద వేర్వేరు స్పెల్లింగ్‌లతో ఉంటారు. వేదిక వారిని ఒకరిగా గుర్తించి, ఎవరు ఏమి చెప్పారో చూపిస్తుంది, ఖచ్చితంగా తెలియనప్పుడు స్టీవార్డ్‌ను అడుగుతుంది.",
-  "Records from ten systems, checked on arrival": "పది వ్యవస్థల నుండి రికార్డులు, వచ్చిన వెంటనే తనిఖీ",
+  "Records from eleven systems, checked on arrival": "పదకొండు వ్యవస్థల నుండి రికార్డులు, వచ్చిన వెంటనే తనిఖీ",
   "Match and link": "సరిపోల్చి అనుసంధానించడం",
   "Doubtful matches wait for a person to decide": "సందేహాస్పద సరిపోలికలు ఒక వ్యక్తి నిర్ణయం కోసం వేచి ఉంటాయి",
   "Chosen values, each with its source and rule": "ఎంచిన విలువలు, ప్రతిదానికి వనరు మరియు నియమం",
@@ -266,7 +266,7 @@ export default {
   "Before the birth: we already know the parents": "జననానికి ముందు: తల్లిదండ్రులు మనకు ఇప్పటికే తెలుసు",
   "Master data and a steward": "మాస్టర్ డేటా మరియు స్టీవార్డ్",
   "Departments each hold their own copy of the parents, often spelled differently. The platform checks each feed, then links the copies into one person. Where it is not sure, a steward decides.": "ప్రతి శాఖ తల్లిదండ్రుల తన స్వంత ప్రతిని ఉంచుతుంది, తరచూ వేర్వేరు స్పెల్లింగ్‌లతో. వేదిక ప్రతి ఫీడ్‌ను తనిఖీ చేసి, ప్రతులను ఒక వ్యక్తిగా అనుసంధానిస్తుంది. ఖచ్చితంగా తెలియని చోట స్టీవార్డ్ నిర్ణయిస్తారు.",
-  "Records from ten systems → one record per person, each value with its source.": "పది వ్యవస్థల రికార్డులు → ఒక్కో వ్యక్తికి ఒక రికార్డు, ప్రతి విలువ దాని వనరుతో.",
+  "Records from eleven systems → one record per person, each value with its source.": "పదకొండు వ్యవస్థల రికార్డులు → ఒక్కో వ్యక్తికి ఒక రికార్డు, ప్రతి విలువ దాని వనరుతో.",
   "If two people look alike but are not, the link waits in the review queue instead of being guessed.": "ఇద్దరు వ్యక్తులు ఒకేలా కనిపించి, వేరువేరు అయితే, ఊహించకుండా అనుసంధానం సమీక్ష క్యూలో వేచి ఉంటుంది.",
   "Where a value came from": "విలువ ఎక్కడి నుండి వచ్చింది",
   "The birth is registered": "జననం నమోదవుతుంది",

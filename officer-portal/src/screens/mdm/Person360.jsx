@@ -145,7 +145,7 @@ export default function Person360({ id, back, openPerson }) {
           <button type="button" className="dxk-back" onClick={() => nav(`/mdm?tab=review&q=${encodeURIComponent(p.name || '')}&from=${id}`)}>{tr('Search the review queue by name')}</button>
         </>}
         aside={<>
-          <div className="dxk-hero-fig"><strong>{p.source_count}</strong><span>{tr('of 10 systems')}</span></div>
+          <div className="dxk-hero-fig"><strong>{p.source_count}</strong><span>{tr('of 11 systems')}</span></div>
           <ConfidenceFig p={p} records={d.records} match={match} />
           <div className="dxk-hero-fig"><span className={`dxk-pill tone-${p.life_status === 'DECEASED' ? 'bad' : 'ok'}`}>{lifeLabel(p.life_status)}</span><span>{tr('life status')}</span></div>
         </>} />

@@ -1,14 +1,6 @@
-import { useEffect, useState } from 'react'
-import { fetchAllTasks } from './api'
+import { useState } from 'react'
 import ArchDataFlow from './ArchDataFlow'
 import './ArchPanel.css'
-
-const FLOWABLE_SERVICES = [
-  'Caste Certificate',
-  'Pension',
-  'Family Member Change',
-  'Marriage Certificate',
-]
 
 function ArchCard({ className, title, subtitle, rows, badges, live }) {
   return (
@@ -50,51 +42,10 @@ function ArchConnector({ label }) {
   )
 }
 
-export default function ArchPanel({ open, onClose, pendingCounts }) {
-  const [flowableCount, setFlowableCount] = useState(null)
-  const [digitCount, setDigitCount] = useState(null)
+export default function ArchPanel({ open, onClose }) {
   const [tab, setTab] = useState('arch')
 
-  useEffect(() => {
-    if (!open) return
-    if (pendingCounts) {
-      setFlowableCount(pendingCounts.flowable)
-      setDigitCount(pendingCounts.digit)
-      return undefined
-    }
-
-    let alive = true
-
-    async function refresh() {
-      const { tasks } = await fetchAllTasks()
-      if (!alive) return
-      const pending = tasks.filter((t) => (t.status || 'PENDING') === 'PENDING')
-      setFlowableCount(
-        pending.filter((t) => FLOWABLE_SERVICES.includes(t.service)).length
-      )
-      setDigitCount(
-        pending.filter((t) => t.service === 'Marriage Certificate').length
-      )
-    }
-
-    refresh()
-    const id = setInterval(refresh, 5000)
-    return () => {
-      alive = false
-      clearInterval(id)
-    }
-  }, [open, pendingCounts])
-
   if (!open) return null
-
-  const flowableLive =
-    flowableCount != null
-      ? `${flowableCount} active task${flowableCount !== 1 ? 's' : ''}`
-      : '4 services'
-  const digitLive =
-    digitCount != null
-      ? `${digitCount} active task${digitCount !== 1 ? 's' : ''}`
-      : '1 service'
 
   return (
     <>
@@ -115,22 +66,22 @@ export default function ArchPanel({ open, onClose, pendingCounts }) {
         {tab === 'flow' && <div className="arch-panel-body"><ArchDataFlow /></div>}
         {tab === 'arch' && <div className="arch-panel-body">
           <div className="arch-tier">
-            <div className="arch-tier-label">Citizen Layer</div>
-            <div className="arch-tier-cards">
+            <div className="arch-tier-label">Screens</div>
+            <div className="arch-tier-cards arch-tier-cards-3">
               <ArchCard
                 className="arch-card-citizen"
                 title="📱 Citizen Portal"
-                rows={['React 19 · Nginx', 'Telugu i18n (970 keys)', 'NodePort 31174']}
+                rows={['React 19 · Nginx', 'English and Telugu (about 1,280 text lines)', 'NodePort 31174']}
               />
               <ArchCard
                 className="arch-card-officer"
                 title="🖥 Officer Portal"
-                rows={[
-                  'React 19 · Nginx',
-                  '5 roles · Keycloak IAM',
-                  'NodePort 31173',
-                  '🗺 Leaflet 1.9 — state choropleth map',
-                ]}
+                rows={['React 19 · Nginx', 'English and Telugu', 'NodePort 31173', '🗺 Leaflet 1.9 — state choropleth map']}
+              />
+              <ArchCard
+                className="arch-card-citizen"
+                title="👪 Family Portal"
+                rows={['React · Nginx', 'NodePort 31175']}
               />
             </div>
           </div>
@@ -138,81 +89,94 @@ export default function ArchPanel({ open, onClose, pendingCounts }) {
           <ArchConnector label="HTTPS / NodePort" />
 
           <div className="arch-tier">
-            <div className="arch-tier-label">Workflow + Rules Engines</div>
-            <div className="arch-tier-cards arch-tier-cards-3">
-              <ArchCard
-                className="arch-card-flowable"
-                title="⚙ Flowable BPM"
-                rows={['Caste · Pension · Family', 'Marriage (4 services)']}
-                live={flowableLive}
-              />
-              <ArchCard
-                className="arch-card-digit"
-                title="⚙ DIGIT Workflow"
-                rows={['egov-workflow-v2', 'Marriage Certificate']}
-                live={digitLive}
-              />
-              <ArchCard
-                className="arch-card-scheme"
-                title="🎯 Scheme Engine"
-                rows={['Kafka consumer', 'Rules-based eligibility', '78,987 identified']}
-              />
-            </div>
-          </div>
-
-          <ArchConnector label="Kafka Event Bus ──── apache/kafka:latest (KRaft)" />
-
-          <div className="arch-tier">
-            <div className="arch-tier-label">AI + Analytics</div>
+            <div className="arch-tier-label">Sign-in and access</div>
             <div className="arch-tier-cards">
               <ArchCard
-                className="arch-card-ai"
-                title="🤖 AI Intelligence Service"
-                subtitle="ai-intelligence-service · FastAPI · Port 31189"
-                rows={[
-                  'Gemma 4 (8B) — semantic rerank + explanations',
-                  'sentence-transformers + pgvector — semantic search',
-                  'LightGBM + SHAP — recommendations + SLA prediction',
-                ]}
-                badges={['AI-1 Search', 'AI-2 Recommendations', 'AI-4 SLA']}
+                className="arch-card-officer"
+                title="🔐 Keycloak 24"
+                rows={['10 roles: senior management, department admin, scheme department, data entry, IT admin, PDS, health, revenue, talati and more', 'JWT tokens checked by every service']}
               />
               <ArchCard
-                className="arch-card-superset"
-                title="📊 Apache Superset 3.1"
-                subtitle="Executive Dashboards · Port 31176"
-                rows={[
-                  'Welfare Pulse dashboard',
-                  'Scheme Performance dashboard',
-                  'Embedded via @superset-ui/embedded-sdk · Guest tokens',
-                ]}
+                className="arch-card-citizen"
+                title="📲 Auth service"
+                rows={['Citizen sign-in with an Aadhaar reference and a one-time code', 'Looks the person up in the family registry']}
               />
             </div>
           </div>
 
-          <ArchConnector label="asyncpg · pgvector · JDBC" />
+          <div className="arch-tier">
+            <div className="arch-tier-label">Data Exchange and master data (the core of this demo)</div>
+            <div className="arch-tier-cards">
+              <ArchCard
+                className="arch-card-scheme"
+                title="🧭 Master data service (mdm-service)"
+                subtitle="Python 3.12 · FastAPI · port 8100 · behind the portal proxy"
+                rows={[
+                  '11 department feeds checked on arrival (Great Expectations) and matched to one person (RapidFuzz)',
+                  'Chosen value per field with its rule; lineage; people, households, relationships',
+                  'Life events, proposals, consent, delivery, notices, discrepancies',
+                  'Verification answers, policy, retention, clearing-house ledger, hash-chained audit',
+                  'Scenario runner and evidence pack',
+                ]}
+                badges={['UC1 Know the person', 'UC2 Birth', 'UC3 Death', 'UC4 Eligibility', 'UC5 Household', 'UC6 Marriage']}
+              />
+              <ArchCard
+                className="arch-card-ai"
+                title="🌐 Translation service"
+                subtitle="Python · port 8200"
+                rows={['Telugu for free text from departments', 'Reviewed lines are shown plainly; machine lines are marked']}
+              />
+            </div>
+          </div>
+
+          <ArchConnector label="REST · JSON" />
 
           <div className="arch-tier">
-            <div className="arch-tier-label">Data Layer</div>
+            <div className="arch-tier-label">Citizen and scheme services</div>
+            <div className="arch-tier-cards arch-tier-cards-3">
+              <ArchCard className="arch-card-flowable" title="👪 Family registry" rows={['family-registry-service', 'About 1,000 demo families', 'About 4,500 people']} />
+              <ArchCard className="arch-card-flowable" title="🧾 Family member change" rows={['family-member-service']} />
+              <ArchCard className="arch-card-scheme" title="🎯 Scheme engine" rows={['scheme-engine-service', 'Rules-based eligibility', 'About 5,400 beneficiaries identified']} />
+              <ArchCard className="arch-card-scheme" title="📄 Scheme applications" rows={['scheme-application-service']} />
+              <ArchCard className="arch-card-digit" title="📣 Grievances" rows={['grievance-service']} />
+              <ArchCard className="arch-card-digit" title="🔔 Notifications" rows={['notifications-service']} />
+              <ArchCard className="arch-card-superset" title="💰 Expenditure integrity" rows={['expenditure-integrity-service', 'Port 8092']} />
+              <ArchCard className="arch-card-ai" title="💬 Chat assistant" rows={['chatbot-service', 'NodePort 31188']} />
+            </div>
+          </div>
+
+          <ArchConnector label="psycopg · JDBC" />
+
+          <div className="arch-tier">
+            <div className="arch-tier-label">Data layer</div>
             <div className="arch-tier-cards">
               <ArchCard
                 className="arch-card-postgres"
-                title="🗄 PostgreSQL 16 + pgvector"
+                title="🗄 PostgreSQL 16"
+                subtitle="Database citizen_db · image includes pgvector"
                 rows={[
-                  '9 schemas · ~221k families',
-                  '~950k persons · 78,987 beneficiaries',
-                  '24 service embeddings (384-dim vectors)',
+                  '16 schemas, one per service, including mdm',
+                  'Master data: about 6,300 people built from about 17,600 department records',
+                  'Row-level security policies on the shared tables',
+                  'The pgvector extension is not switched on in this database',
                 ]}
               />
-              <ArchCard
-                className="arch-card-valkey"
-                title="⚡ Valkey"
-                rows={['Valkey (Redis-compatible)', 'API rate limiting', 'Keycloak session store']}
-              />
+            </div>
+          </div>
+
+          <div className="arch-tier">
+            <div className="arch-tier-label">Wider platform (runs separately in the egov namespace)</div>
+            <div className="arch-tier-cards arch-tier-cards-3">
+              <ArchCard className="arch-card-flowable" title="⚙ Flowable BPM" rows={['Caste certificate, pension, family member change, marriage']} badges={['Not used by the Data Exchange screens']} />
+              <ArchCard className="arch-card-digit" title="⚙ DIGIT workflow" rows={['egov-workflow-v2', 'Marriage certificate']} badges={['Not used by the Data Exchange screens']} />
+              <ArchCard className="arch-card-valkey" title="⚡ Kafka and Redis" rows={['Kafka event bus', 'Redis for rate limiting and sessions']} badges={['Not used by the Data Exchange screens']} />
+              <ArchCard className="arch-card-ai" title="🤖 AI intelligence service" rows={['FastAPI · Gemma 4 (8B) explanations', 'Semantic search, LightGBM and SHAP SLA prediction']} />
+              <ArchCard className="arch-card-superset" title="📊 Apache Superset 3.1" rows={['Welfare Pulse and Scheme Performance dashboards']} />
             </div>
           </div>
 
           <div className="arch-footer">
-            Deployed on K3s (arm64) · Rancher Desktop · Apple Silicon · Single-node citizen namespace
+            K3s (arm64) in Rancher Desktop on one laptop · the demo stack runs in the citizen namespace; an older full stack runs beside it in the egov namespace
           </div>
         </div>}
       </aside>

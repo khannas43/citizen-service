@@ -31,7 +31,7 @@ const BIRTH = {
     {
       t: 'Before the birth: we already know the parents', who: 'Master data and a steward',
       what: 'Departments each hold their own copy of the parents, often spelled differently. The platform checks each feed, then links the copies into one person. Where it is not sure, a steward decides.',
-      data: 'Records from ten systems → one record per person, each value with its source.',
+      data: 'Records from eleven systems → one record per person, each value with its source.',
       ifnot: 'If two people look alike but are not, the link waits in the review queue instead of being guessed.',
       open: [['Feed Quality', '/dx/quality'], ['People', '/mdm?tab=people'], ['Trail', '/dx/lineage?tab=person', 'Where a value came from']],
       live: () => null,

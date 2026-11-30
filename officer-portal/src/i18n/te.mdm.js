@@ -347,7 +347,7 @@ export default {
  "needed for a full score": "పూర్తి స్కోరు కోసం అవసరం",
  "no reason given": "కారణం ఇవ్వలేదు",
  "not supplied": "అందించలేదు",
- "of 10 systems": "10 వ్యవస్థలలో",
+ "of 11 systems": "11 వ్యవస్థలలో",
  "of the": "యొక్క",
  "open issues": "తెరిచి ఉన్న సమస్యలు",
  "open, across all departments": "తెరిచి ఉన్నవి, అన్ని శాఖలలో",

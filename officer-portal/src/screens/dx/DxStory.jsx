@@ -17,7 +17,7 @@ const SPINE = [
 const LANES = [
   { uc: 'UC1', title: 'Know the person', story: 'One person is held by several departments under different spellings. The platform recognises them as one, shows who said what, and asks a steward when it is not sure.',
     steps: [
-      { n: 'Department feeds', to: '/dx/quality', moves: 'Records from ten systems, checked on arrival' },
+      { n: 'Department feeds', to: '/dx/quality', moves: 'Records from eleven systems, checked on arrival' },
       { n: 'Match and link', to: '/mdm?tab=people', moves: 'Name, birth date, district compared across systems' },
       { n: 'Steward review', to: '/mdm?tab=review', moves: 'Doubtful matches wait for a person to decide' },
       { n: 'Person record', to: '/mdm?tab=people', moves: 'Chosen values, each with its source and rule' },
