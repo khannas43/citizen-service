@@ -1,3 +1,4 @@
+import legacy from './te.legacy'
 import mdm from './te.mdm'
 import decisions from './te.decisions'
 import uc4 from './te.uc4'
@@ -5,6 +6,7 @@ import uc5 from './te.uc5'
 
 // Telugu for the officer portal. The English text is the key. Add a line here to translate a string; leave it out and it shows in English.
 export default {
+  ...legacy,
   ...mdm,
   ...decisions,
   ...uc4,

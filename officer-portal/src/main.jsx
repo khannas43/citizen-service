@@ -7,6 +7,7 @@ import '@fontsource/noto-sans-telugu/600.css'
 import '@fontsource/noto-sans-telugu/700.css'
 import './index.css'
 import App from './App.jsx'
+import { startDomTranslation } from './i18n/dom'
 
 // Form-builder and some deps emit classic JSX (React.createElement).
 globalThis.React = React
@@ -18,3 +19,5 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+startDomTranslation()

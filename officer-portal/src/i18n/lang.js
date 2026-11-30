@@ -24,6 +24,12 @@ export function setLang(lang) {
 
 applyDocLang(getLang())
 
+/** Calls back whenever the language changes; returns the way to stop. */
+export function subscribeLang(cb) {
+  listeners.add(cb)
+  return () => listeners.delete(cb)
+}
+
 /** Re-renders the component when the language changes. */
 export function useLang() {
   return useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb) }, getLang)
