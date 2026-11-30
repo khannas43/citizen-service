@@ -27,9 +27,7 @@
 }
 
 .header-logo {
-  /* Temporary: hide Citizen Services emblem in header */
-  display: none;
-  height: 38px;
+  height: 34px;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;

@@ -117,7 +117,7 @@ export function Header({ onArchClick, onWorkflowClick }) {
   return (
     <header className="top-header">
       <div className="header-brand">
-        <img src="/logodig.png" alt="Citizen Services" className="header-logo" />
+        <img src="/emblem-of-india.png" alt="Government of India" className="header-logo" />
         <span className="header-portal-label">{tr('Officer Services')}{dept ? ` · ${tr(dept)}` : ''}</span>
       </div>
       <div className="header-actions">

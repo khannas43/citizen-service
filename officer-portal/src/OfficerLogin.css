@@ -33,11 +33,17 @@
   max-width: 420px;
 }
 
+.login-emblem img {
+  height: 96px;
+  width: auto;
+  display: block;
+}
+
 .login-emblem {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
+  width: 150px;
+  height: 130px;
+  border-radius: 14px;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,6 +124,11 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1.25rem;
+}
+
+.login-logo-img {
+  height: 48px;
+  width: auto;
 }
 
 .login-logo-icon {

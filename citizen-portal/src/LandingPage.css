@@ -64,7 +64,7 @@
 .dg-landing .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .dg-landing .header-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .dg-landing .emblem-wrap { display: flex; align-items: center; gap: 8px; padding-right: 16px; border-right: 1px solid var(--line); flex-shrink: 0; }
-.dg-landing img.india-emblem { display: block; height: 26px; width: auto; }
+.dg-landing img.india-emblem { display: block; height: 46px; width: auto; }
 .dg-landing img.header-logo { display: block; height: 30px; width: auto; }
 
 .dg-landing .header-nav { display: flex; }

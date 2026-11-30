@@ -62,7 +62,7 @@ export default function OfficerLogin() {
     <div className="login-page">
       <div className="login-hero">
         <div className="login-hero-content">
-          <div className="login-emblem">🏛</div>
+          <div className="login-emblem"><img src="/emblem-of-india.png" alt="Government of India" /></div>
           <h1 className="login-hero-title">Citizen Services</h1>
           <p className="login-hero-sub">Integrated Welfare Delivery Platform</p>
           <div className="login-hero-divider" />
@@ -78,7 +78,7 @@ export default function OfficerLogin() {
       <div className="login-form-panel">
         <div className="login-form-inner">
           <div className="login-logo-row">
-            <span className="login-logo-icon">🏛</span>
+            <img src="/emblem-of-india.png" alt="Government of India" className="login-logo-img" />
             <span className="login-logo-text">Citizen Services</span>
           </div>
           <h2 className="login-form-title">Officer Sign In</h2>
