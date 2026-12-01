@@ -697,6 +697,7 @@ export default {
   "Search visits": "సందర్శనలను వెతకండి",
   "Operator": "ఆపరేటర్",
   "Started": "ప్రారంభమైంది",
+  "consent given, awaiting the officer's approval": "సమ్మతి ఇచ్చారు, అధికారి ఆమోదం కోసం వేచి ఉంది",
   "matched, awaiting an officer's approval": "సరిపోలింది, అధికారి ఆమోదం కోసం వేచి ఉంది",
   "matched, not approved": "సరిపోలింది, ఆమోదించలేదు",
   "not matched": "సరిపోలలేదు",

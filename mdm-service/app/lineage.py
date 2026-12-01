@@ -140,8 +140,8 @@ def event_flow(cur, event_id: int) -> dict:
     for q in parents:                                   # a birth: the mother and father, each linked to their own page when matched
         nid = f"parent_{q['role'].lower()}"
         _node(nodes, nid, "person", f"{q['role']}: {q['name']}", q["why"] or (f"{q['mdm_id']}" if q["mdm_id"] else None), status=TONE_KEY[q["state"]],
-              status_text=PARENT_STATE[q["state"]], link=f"/mdm?tab=people&person={q['person_id']}" if q["person_id"] else None,
-              detail={"role": q["role"], "registered_name": q["name"], "state": PARENT_STATE[q["state"]], "person_id": q["person_id"]})
+              status_text=q["state_text"], link=f"/mdm?tab=people&person={q['person_id']}" if q["person_id"] else None,
+              detail={"role": q["role"], "registered_name": q["name"], "state": q["state_text"], "person_id": q["person_id"]})
         edges.append({"from": nid, "to": "person" if ev["person_id"] else "ev", "label": f"{q['role'].lower()} of"})
     if "MARRIAGE" in ev["event_type"]:                  # a marriage: both parties, whether or not each could be matched
         for q in event_people(cur, ev):

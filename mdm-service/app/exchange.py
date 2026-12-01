@@ -1503,6 +1503,7 @@ def _original(cur, e: dict):
     return cur.fetchone()
 
 
+AWAITING_AFTER_CONSENT = "consent given, awaiting the officer's approval"
 PARENT_STATE = {"LINKED": "linked", "AWAITING": "matched, awaiting an officer's approval", "DECLINED": "matched, not approved", "NOT_MATCHED": "not matched"}
 
 
@@ -1520,6 +1521,8 @@ def event_parents(cur, e: dict) -> list:
         return []
     cur.execute("SELECT status, detail FROM mdm.proposal WHERE event_id=%s AND detail ? 'parents' ORDER BY id", (reg["id"],))
     props = cur.fetchall()
+    cur.execute("SELECT 1 FROM mdm.consent WHERE event_id=%s AND status='GRANTED' LIMIT 1", (reg["id"],))
+    consent_given = bool(cur.fetchone())                 # the parent has answered; what is left is the officer's approval
     out = []
     for role, key in (("Mother", "mother"), ("Father", "father")):
         nm = pl.get(f"{key}_name")
@@ -1544,7 +1547,9 @@ def event_parents(cur, e: dict) -> list:
             pid = pid if r else None
         state = ("LINKED" if linked else "AWAITING" if "PROPOSED" in st else "DECLINED" if st else "NOT_MATCHED") if pid else "NOT_MATCHED"
         why = None if pid else "No single known person matches this name; the review task lists the possible people"
-        out.append({"role": role, "name": nm, "person_id": pid, "mdm_id": mdm, "state": state, "state_text": PARENT_STATE[state], "why": why})
+        given = consent_given and state == "AWAITING"
+        out.append({"role": role, "name": nm, "person_id": pid, "mdm_id": mdm, "state": state, "consent_given": given,
+                    "state_text": AWAITING_AFTER_CONSENT if given else PARENT_STATE[state], "why": why})
     return out
 
 
