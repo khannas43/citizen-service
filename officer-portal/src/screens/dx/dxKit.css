@@ -274,3 +274,10 @@ th[aria-sort] .dxk-sortbtn span { color: var(--color-accent, #e8650a); }
 .dxv-text { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--color-text-primary, #1a2340); }
 .dxv-foot { margin: 1rem 0 0.25rem; }
 .dxv-details summary { cursor: pointer; font-size: 0.8rem; color: var(--color-text-muted, #6b7385); }
+
+/* a count that lists what it counts on hover or focus */
+.dxk-ptip { cursor: help; border-bottom: 1px dotted #2e5fb8; font-weight: 600; color: #1b3c74; outline: none; }
+.dxk-ptip:focus-visible { outline: 2px solid #2e5fb8; outline-offset: 2px; border-radius: 4px; }
+.dxk-ptip-i { margin-left: .2rem; font-size: .8em; opacity: .7; }
+.dxk-ptip-box { position: fixed; z-index: 1000; width: min(360px, 86vw); padding: .7rem .9rem; background: #fff; color: #1d2939; text-align: left; font-weight: 400; font-size: .84rem; line-height: 1.4; border: 1px solid #dde3ee; border-radius: 10px; box-shadow: 0 14px 34px rgba(15, 23, 42, .25); }
+.dxk-ptip-box ul { margin: .35rem 0 0; padding-left: 1.1rem; }

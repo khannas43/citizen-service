@@ -41,6 +41,24 @@ function SourceCard({ s, active, onPick, onDetails }) {
   )
 }
 
+/** The count of purposes that can receive an element, with the purposes listed on hover or keyboard focus. Fixed-position so the scrolling table cannot clip it. */
+function PurposeTip({ names, n }) {
+  const [pos, setPos] = useState(null)
+  const show = (ev) => { const r = ev.currentTarget.getBoundingClientRect(); setPos({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) }) }
+  return (
+    <span className="dxk-ptip" tabIndex={0} onMouseEnter={show} onFocus={show} onMouseLeave={() => setPos(null)} onBlur={() => setPos(null)}>
+      {n}<span className="dxk-ptip-i" aria-hidden="true">ⓘ</span>
+      {pos && (
+        <span className="dxk-ptip-box" role="tooltip" style={{ top: pos.top, right: pos.right }}>
+          {names.length
+            ? <><strong>{tr('Purposes that can receive it')}</strong><ul>{names.map((x) => <li key={x}>{x}</li>)}</ul></>
+            : tr('No registered purpose can receive this element')}
+        </span>
+      )}
+    </span>
+  )
+}
+
 export default function DxCatalogue() {
   const { data, error, loading } = useMdm('/x/catalogue', undefined, [])
   const [sens, setSens] = useState('')
@@ -83,7 +101,7 @@ export default function DxCatalogue() {
               <button type="button" className="mdm-link" onClick={() => setDetail(e.source)} title={`${e.authoritative}: ${lab}`}><i className={`dxk-dot tone-${tone}`} aria-hidden="true" /> {e.authoritative}<span className="dxk-sr"> ({lab})</span></button>) } },
             { key: 'sensitivity', label: 'Sensitivity', sort: true, render: (e) => <Badge tone={SENS[e.sensitivity] || 'neutral'}>{e.sensitivity.toLowerCase()}</Badge> },
             { key: 'purposes', label: 'Purposes that can receive it', align: 'num', sort: (e) => e.purposes.length,
-              render: (e) => <span title={e.purpose_names?.length ? e.purpose_names.join('\n') : tr('No registered purpose can receive this element')} style={{ cursor: 'help', borderBottom: '1px dotted currentColor' }}>{e.purposes.length}</span> },
+              render: (e) => <PurposeTip names={e.purpose_names || []} n={e.purposes.length} /> },
           ]} />
       </Card>
       <Drawer open={!!d} title={d?.name || ''} subtitle={d ? `${stateLabel(d.state)} · owned by ${d.owner}` : ''} onClose={() => setDetail(null)}>
