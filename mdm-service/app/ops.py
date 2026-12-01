@@ -122,7 +122,8 @@ def catalogue(cur) -> dict:
     names = {k: v[0] for k, v in SOURCE_INFO.items()}
     els = [{"element": k, "name": v[0], "authoritative": names.get(ELEMENT_SOURCE.get(k), SYSTEMS.get(v[1], v[1])), "source": ELEMENT_SOURCE.get(k),
             "sensitivity": v[2], "queryable": k in QUERYABLE,
-            "purposes": sorted(p for p, pu in PURPOSES.items() if k in pu["elements"])} for k, v in ELEMENTS.items()]
+            "purposes": sorted(p for p, pu in PURPOSES.items() if k in pu["elements"]),
+            "purpose_names": sorted(pu["name"] for p, pu in PURPOSES.items() if k in pu["elements"])} for k, v in ELEMENTS.items()]
     return {"elements": els, "sources": sources, "attribute_owners": {k: SYSTEMS.get(v, v) for k, v in ATTR_AUTH.items()}}
 
 

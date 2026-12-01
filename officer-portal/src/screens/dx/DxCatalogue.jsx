@@ -82,7 +82,8 @@ export default function DxCatalogue() {
             { key: 'authoritative', label: 'Source of truth', sort: true, render: (e) => { const s = bySource[e.source]; const [lab, tone] = STATE[s?.state] || ['', 'neutral']; return (
               <button type="button" className="mdm-link" onClick={() => setDetail(e.source)} title={`${e.authoritative}: ${lab}`}><i className={`dxk-dot tone-${tone}`} aria-hidden="true" /> {e.authoritative}<span className="dxk-sr"> ({lab})</span></button>) } },
             { key: 'sensitivity', label: 'Sensitivity', sort: true, render: (e) => <Badge tone={SENS[e.sensitivity] || 'neutral'}>{e.sensitivity.toLowerCase()}</Badge> },
-            { key: 'purposes', label: 'Uses that allow it', align: 'num', sort: (e) => e.purposes.length, render: (e) => e.purposes.length },
+            { key: 'purposes', label: 'Purposes that can receive it', align: 'num', sort: (e) => e.purposes.length,
+              render: (e) => <span title={e.purpose_names?.length ? e.purpose_names.join('\n') : tr('No registered purpose can receive this element')} style={{ cursor: 'help', borderBottom: '1px dotted currentColor' }}>{e.purposes.length}</span> },
           ]} />
       </Card>
       <Drawer open={!!d} title={d?.name || ''} subtitle={d ? `${stateLabel(d.state)} · owned by ${d.owner}` : ''} onClose={() => setDetail(null)}>
