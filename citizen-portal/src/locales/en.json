@@ -264,7 +264,7 @@
     "otpSendFailed": "Could not send consent OTP. Please try again.",
     "sendingOtp": "Sending consent OTP to member…"
   },
-  "langToggle": "EN | ગુ",
+  "langToggle": "EN | తె",
   "clarifications": {
     "askTitle": "Ask a Question",
     "placeholder": "Type your question about this application…",
@@ -1280,7 +1280,19 @@
       "secondWord": "second",
       "receiptTitle": "We have your answer",
       "receiptSent": "We have sent your correction to {{dept}}. Your record changes when they correct their own. You will be told.",
-      "receiptChosen": "Thank you. You told us the {{which}} value is right: {{value}} ({{dept}}). A person will check this before anything changes. Your record is not changed by your answer. You will be told."
+      "receiptChosen": "Thank you. You told us the {{which}} value is right: {{value}} ({{dept}}). A person will check this before anything changes. Your record is not changed by your answer. You will be told.",
+      "asked": "Asked about",
+      "yourAnswer": "Your answer",
+      "sentTo": "Sent to",
+      "reasonShort": "Your reason",
+      "answeredOn": "Answered on",
+      "saidChosen": "The {{which}} value is right: {{value}} ({{dept}})",
+      "saidOther": "Neither is right. It should be: {{value}}",
+      "saidConfirm": "You confirmed this",
+      "saidDispute": "You said this is not right",
+      "saidNone": "No answer was given in time",
+      "answerShort": "{{value}} is right",
+      "answerNote": "Your answer does not change your record. A person checks it first, and the department that holds the detail corrects its own."
     },
     "report": {
       "menuTitle": "My requests",

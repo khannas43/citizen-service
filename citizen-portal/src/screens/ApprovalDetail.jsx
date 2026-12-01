@@ -552,7 +552,93 @@ function ConfirmDetailsForm({ detail, onDone }) {
   )
 }
 
+/** What was asked and what the citizen said, for a request that has been answered (or has run out of time). */
+function AnsweredRequest({ detail }) {
+  const { t, i18n } = useTranslation()
+  const d = detail.detail || {}
+  const ans = d.answer || null
+  const two = isTwoValues(detail)
+  const attr = detail.attribute || d.attribute
+  const statusLabel = t(`approvals.status.${detail.status}`, { defaultValue: detail.status })
+  let said = null
+  if (ans && two && (ans.choice === 'A' || ans.choice === 'B')) {
+    said = t('approvals.cd.saidChosen', {
+      which: t(ans.choice === 'A' ? 'approvals.cd.firstWord' : 'approvals.cd.secondWord'),
+      value: ans.value,
+      dept: ans.department_name || t(`requests.dept.${ans.department}`, { defaultValue: ans.department }),
+    })
+  } else if (ans && two && ans.choice === 'OTHER') {
+    said = t('approvals.cd.saidOther', { value: ans.value })
+  } else if (ans && ans.decision) {
+    said = t(ans.decision === 'CONFIRM' ? 'approvals.cd.saidConfirm' : 'approvals.cd.saidDispute')
+  } else if (detail.status === 'EXPIRED') {
+    said = t('approvals.cd.saidNone')
+  }
+  return (
+    <div className="consent-card" data-testid="answered-request">
+      <div className="consent-card-header">
+        <div className="consent-card-dept"><strong>{detail.summary}</strong></div>
+        <span className="cert-status-pill cert-pill--issued">{statusLabel}</span>
+      </div>
+      <div className="consent-meta-grid">
+        {attr && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.about')}</span>
+            <span className="cert-meta-value">{t(`approvals.report.attr.${attr}`, { defaultValue: fieldLabel(t, attr) })}</span>
+          </div>
+        )}
+        {two && [['first', d.value_a], ['second', d.value_b]].map(([word, side]) => (
+          <div key={word} className="consent-meta-row">
+            <span className="cert-meta-label">{t(`approvals.cd.${word}Value`)}</span>
+            <span className="cert-meta-value">
+              <strong>{side.value}</strong>
+              <div className="muted small">{t('approvals.cd.heldBy', { dept: deptName(t, side) })}</div>
+            </span>
+          </div>
+        ))}
+        {!two && Object.entries(d).filter(([k]) => k !== 'answer').map(([k, v]) => (
+          <div key={k} className="consent-meta-row">
+            <span className="cert-meta-label">{fieldLabel(t, k)}</span>
+            <span className="cert-meta-value">{detailLines(t, v).map((line, i) => <div key={i}>{line}</div>)}</span>
+          </div>
+        ))}
+        <div className="consent-meta-row">
+          <span className="cert-meta-label">{t('approvals.askedOn')}</span>
+          <span className="cert-meta-value">{fmtDate(detail.asked_at, i18n.language)}</span>
+        </div>
+        {said && (
+          <div className="consent-meta-row" data-testid="your-answer">
+            <span className="cert-meta-label">{t('approvals.cd.yourAnswer')}</span>
+            <span className="cert-meta-value"><strong>{said}</strong></span>
+          </div>
+        )}
+        {ans?.sent_to && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.sentTo')}</span>
+            <span className="cert-meta-value">{ans.sent_to}</span>
+          </div>
+        )}
+        {(ans?.note || detail.note) && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.reasonShort')}</span>
+            <span className="cert-meta-value">{ans?.note || detail.note}</span>
+          </div>
+        )}
+        {detail.responded_at && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.answeredOn')}</span>
+            <span className="cert-meta-value">{fmtDateTime(detail.responded_at, i18n.language)}</span>
+          </div>
+        )}
+      </div>
+      {ans && <p className="muted small">{t('approvals.cd.answerNote')}</p>}
+      <Link to="/approvals" className="btn-secondary">{t('approvals.back')}</Link>
+    </div>
+  )
+}
+
 function RequestForm({ detail, onDone }) {
+  if (!detail.can_answer) return <AnsweredRequest detail={detail} />
   if (isTwoValues(detail)) return <ConfirmDetailsForm detail={detail} onDone={onDone} />
   return <PlainRequestForm detail={detail} onDone={onDone} />
 }

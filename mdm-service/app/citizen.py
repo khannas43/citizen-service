@@ -682,9 +682,17 @@ def answer_request(cur, ref: str, rid: int, decision: str, note: str | None = No
         shown = f"{a.get('value')} ({a.get('department_name') or a.get('department')}) / {b.get('value')} ({b.get('department_name') or b.get('department')})"
         discrepancy = ops.raise_discrepancy(cur, pid, r["attribute"], shown, typed, note, f"citizen:{ref}",
                                             channel="PORTAL", authoritative_system=owner)
+    # Keep what the citizen answered, so the approvals screens can show what was asked and what was said.
+    answer = {"decision": decision, "choice": choice, "note": note}
+    if two_values and choice in ("A", "B"):
+        side = _chosen_value(detail, choice)
+        answer.update(value=side.get("value"), department=side.get("department"), department_name=side.get("department_name"))
+    elif two_values and choice == "OTHER":
+        answer.update(value=(reported_value or "").strip(), sent_to=discrepancy["routed_to_name"] if discrepancy else None)
     cur.execute("""UPDATE mdm.citizen_request
-                   SET status=%s, responded_at=now(), note=%s, proposal_id=COALESCE(proposal_id, %s)
-                   WHERE id=%s RETURNING *""", (status, note, proposal_id, rid))
+                   SET status=%s, responded_at=now(), note=%s, proposal_id=COALESCE(proposal_id, %s),
+                       detail = COALESCE(detail, '{}'::jsonb) || jsonb_build_object('answer', %s::jsonb)
+                   WHERE id=%s RETURNING *""", (status, note, proposal_id, json.dumps(answer), rid))
     row = cur.fetchone()
     # Snapshot the person so a test can prove the name did not change.
     cur.execute("SELECT name, birth_year, gender FROM mdm.person WHERE id=%s", (pid,))

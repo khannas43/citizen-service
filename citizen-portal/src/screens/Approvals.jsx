@@ -25,6 +25,14 @@ function rowStatus(item, t) {
   return t(`approvals.status.${item.status}`, { defaultValue: item.status })
 }
 
+function yourAnswer(item, t) {
+  const ans = item.detail?.answer
+  if (!ans) return null
+  if (ans.choice === 'A' || ans.choice === 'B') return t('approvals.cd.answerShort', { value: ans.value })
+  if (ans.choice === 'OTHER') return t('approvals.cd.saidOther', { value: ans.value })
+  return t(ans.decision === 'CONFIRM' ? 'approvals.cd.saidConfirm' : 'approvals.cd.saidDispute')
+}
+
 function Row({ item, t, i18n }) {
   const about = item.kind === 'CONSENT_GROUP'
     ? (item.child?.name || t('approvals.aChild'))
@@ -60,7 +68,23 @@ function Row({ item, t, i18n }) {
           <span className="cert-meta-label">{item.kind === 'INVITATION' || item.kind === 'DEATH_NOTICE' ? t('approvals.invite.invitedOn') : t('approvals.askedOn')}</span>
           <span className="cert-meta-value">{fmtDate(item.asked_at, i18n.language)}</span>
         </div>
-        {item.kind !== 'INVITATION' && item.kind !== 'DEATH_NOTICE' && (
+        {item.kind === 'REQUEST' && item.detail?.value_a && item.detail?.value_b && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.asked')}</span>
+            <span className="cert-meta-value">
+              {[item.detail.value_a, item.detail.value_b].map((v, i) => (
+                <div key={i}>{v.value} <span className="muted small">({t(`requests.dept.${v.department}`, { defaultValue: v.department_name || v.department })})</span></div>
+              ))}
+            </span>
+          </div>
+        )}
+        {item.kind === 'REQUEST' && yourAnswer(item, t) && (
+          <div className="consent-meta-row">
+            <span className="cert-meta-label">{t('approvals.cd.yourAnswer')}</span>
+            <span className="cert-meta-value"><strong>{yourAnswer(item, t)}</strong></span>
+          </div>
+        )}
+        {item.kind !== 'INVITATION' && item.kind !== 'DEATH_NOTICE' && item.status === 'PENDING' && (
           <div className="consent-meta-row">
             <span className="cert-meta-label">{t('approvals.answerBy')}</span>
             <span className="cert-meta-value">{fmtDate(item.respond_by, i18n.language)}</span>

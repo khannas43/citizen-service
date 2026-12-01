@@ -1,6 +1,6 @@
 """MDM service API. Mounted under /mdm-service in the cluster; the officer portal's nginx forwards /mdm-service/ here."""
 from __future__ import annotations
-import json, os
+import json, os, re
 from dataclasses import asdict
 from typing import Optional
 
@@ -106,16 +106,21 @@ def person_facets(cur=Depends(cur_dep), _=Depends(auth.can_read)):
     return {"districts": cur.fetchall()}
 
 
+def _words(q):
+    """Split a search into words (commas and spaces); each word must match some field."""
+    return [w for w in re.split(r"[,\s]+", q or "") if w]
+
+
 @router.get("/api/persons")
 def persons(q: Optional[str] = None, district: Optional[str] = None, source: Optional[str] = None, life_status: Optional[str] = None,
             has_issue: Optional[bool] = None, min_sources: int = 0, in_review: Optional[bool] = None, limit: int = Query(25, le=200), offset: int = 0,
             date_from: Optional[str] = None, date_to: Optional[str] = None, sort: Optional[str] = None, dir: str = "asc",
             cur=Depends(cur_dep), _=Depends(auth.can_read)):
     where, params = ["1=1"], []
-    if q:
-        where.append("(p.name ILIKE %s OR p.name_local ILIKE %s OR p.mdm_id ILIKE %s OR EXISTS (SELECT 1 FROM mdm.source_record r WHERE r.person_id=p.id "
+    for word in _words(q):    # every word must match somewhere: "Sirisha Chowdary, Siddipet" finds her by name and district
+        where.append("(p.name ILIKE %s OR p.name_local ILIKE %s OR p.mdm_id ILIKE %s OR p.district ILIKE %s OR p.mandal ILIKE %s OR EXISTS (SELECT 1 FROM mdm.source_record r WHERE r.person_id=p.id "
                      "AND (r.ration_card ILIKE %s OR r.source_rid ILIKE %s OR r.name ILIKE %s)))")
-        params += [f"%{q}%"] * 6
+        params += [f"%{word}%"] * 8
     if district:
         where.append("p.district = %s"); params.append(district)
     if source:
@@ -266,10 +271,10 @@ def review_queue(status: str = "OPEN", source: Optional[str] = None, q: Optional
         order = f"{REVIEW_SORT[sort]} {'ASC' if dir == 'asc' else 'DESC'} NULLS LAST, t.id"
     if source:
         where.append("r.source=%s"); params.append(source)
-    if q and q.strip():       # searches the whole queue, not just the page on screen
+    for word in _words(q):    # searches the whole queue, not just the page on screen; every word must match somewhere
         where.append("(r.name ILIKE %s OR r.source_rid ILIKE %s OR r.district ILIKE %s OR r.mandal ILIKE %s OR r.village ILIKE %s "
                      "OR r.address ILIKE %s OR r.ration_card ILIKE %s)")
-        params += [f"%{q.strip()}%"] * 7
+        params += [f"%{word}%"] * 7
     res = page(cur, "mdm.review_task t JOIN mdm.source_record r ON r.id=t.record_id WHERE " + " AND ".join(where), params,
                "t.id, t.status, t.decision, t.decided_by, t.decided_at, r.id AS record_id, r.source, r.source_rid, r.name, r.dob, r.age, r.district, "
                "r.mandal, r.village, r.score, r.reason, jsonb_array_length(t.candidates) AS candidate_count",

@@ -382,6 +382,7 @@ export default {
  "{v} waiting for a steward.": "స్టీవార్డ్ కోసం వేచి ఉన్నవి {v}.",
  "{v} {v2} not match.": "{v} {v2} సరిపోలడం లేదు.",
  "{v}. Best candidate agreement: {v2}.": "{v}. ఉత్తమ అభ్యర్థితో సరిపోలిక: {v2}.",
+ "Best candidate agreement": "ఉత్తమ అభ్యర్థితో సరిపోలిక",
  "{v}–{Math} of {total}{v2}": "{total}{v2} లో {v}–{Math}",
  "{v}–{v2} of {total}": "{total} లో {v}–{v2}",
  "· in {source_count} system(s)": "· {source_count} వ్యవస్థల్లో",

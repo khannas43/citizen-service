@@ -48,7 +48,7 @@ const FIELDS = [['name', 'Name', 40], ['born', 'Born / age', 25], ['address', 'F
 const FIELD_NAME = Object.fromEntries(FIELDS.map(([k, l]) => [k, l.toLowerCase()]))
 const year = (x) => (String(x).match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1]
 const toks = (x) => norm(x).split(' ').filter(Boolean)
-const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1)
+const cap = (x) => { const t = String(x ?? ''); return t.charAt(0).toUpperCase() + t.slice(1) }
 const listText = (xs) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 
 // match | differ | missing (one side does not supply it) | none (neither does)
@@ -229,7 +229,7 @@ function Decide({ id, back, done, fromPerson, openPerson }) {
           ['Born / age', bornText(v) || undefined], ['Gender', genderText(v.gender)], ['Address', v.address],
           ['Spouse', v.spouse], ['Parents / family', v.family?.length ? v.family.join(', ') : undefined], ['Ration card', v.ration_card], ['Mobile', v.mobile],
         ]} />
-        <p className="mdm-note rv-score">{tr('{v}. Best candidate agreement: {v2}.', { v: cap(t.reason), v2: tip(t.score, t.evidence) })}</p>
+        <p className="mdm-note rv-score">{t.reason ? tr('{v}. Best candidate agreement: {v2}.', { v: cap(t.reason), v2: tip(t.score, t.evidence) }) : <>{tr('Best candidate agreement')}: {tip(t.score, t.evidence)}.</>}</p>
         <div className="rv-scale" aria-label={`Score ${pc(t.score)} against the thresholds`}>
           <div className="rv-scale-bar"><span className="rv-scale-fill" style={{ width: pc(t.score) }} /><i style={{ left: pc(match.review) }} title={`Steward decides from ${pc(match.review)}`} /><i className="auto" style={{ left: pc(match.auto) }} title={`Links automatically from ${pc(match.auto)}`} /></div>
           <div className="rv-scale-key"><span>0%</span><span>{tr('{v} steward decides', { v: pc(match.review) })}</span><span>{tr('{v} links automatically', { v: pc(match.auto) })}</span><span>100%</span></div>

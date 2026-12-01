@@ -357,14 +357,17 @@ def s_1_4(k: Kit):
 
 def s_1_5(k: Kit):
     t = k.one("""SELECT t.id, t.candidates FROM mdm.review_task t WHERE t.status='OPEN' AND jsonb_array_length(t.candidates)>=2
-                 AND (t.candidates->0->>'score')::float - (t.candidates->1->>'score')::float < 0.15 ORDER BY t.id LIMIT 1""")
+                 AND (t.candidates->0->>'score')::float - (t.candidates->1->>'score')::float < 0.15
+                 AND EXISTS (SELECT 1 FROM mdm.source_record r WHERE r.id=t.record_id AND r.name ~ '^[A-Za-z .]+$')
+                 ORDER BY t.id LIMIT 1""")
     if not t:
         k.skip("no open review task with two close candidates")
     k.ok(len(t["candidates"]) >= 2, "Two plausible candidates are shown side by side, not auto-linked", scores=[c["score"] for c in t["candidates"][:2]])
     k.ok(bool(k.one("SELECT 1 FROM mdm.source_record r JOIN mdm.review_task x ON x.record_id=r.id WHERE x.id=%s AND r.link_status='IN_REVIEW'", t["id"])), "The record waits unlinked until a person decides")
     seq = k.audit_head()
     res = decide(k.cur, t["id"], "SEPARATE", None, ACTOR, "Demo: kept apart pending evidence from the department")
-    k.ok(res["decision"] == "SEPARATE", "A reviewer decides, with a reason")
+    rec = k.one("SELECT r.name, r.district FROM mdm.review_task x JOIN mdm.source_record r ON r.id=x.record_id WHERE x.id=%s", t["id"])
+    k.ok(res["decision"] == "SEPARATE", "A reviewer decides, with a reason", person=f'{rec["name"]} ({rec["district"]})' if rec else None)
     k.ok(any(a["action"] == "REVIEW_SEPARATE" for a in k.audit_rows(since=seq)), "The decision is in the audit log")
 
 
