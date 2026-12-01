@@ -1467,6 +1467,10 @@ def _status(k: Kit) -> str:
     return "PARTIAL" if k.gaps else "PASS"
 
 
+# Live steps that open a pair (2.8 then 2.9, 2.12 then 2.13). Pressing the opener again would clear the case the closer has just completed, so it says so instead.
+OPENS_A_CASE = {"2.8": "2.9", "2.12": "2.13"}
+
+
 def run_one(sid: str, actor: str = ACTOR) -> dict:
     """One scenario in its own transaction. Whatever it did stays (that is the evidence); a crash rolls back."""
     fn = FUNCS[sid]
@@ -1477,6 +1481,9 @@ def run_one(sid: str, actor: str = ACTOR) -> dict:
         cur = conn.cursor()
         k = Kit(cur, sid)
         try:
+            if sid in OPENS_A_CASE and k.one("SELECT 1 AS x FROM mdm.event WHERE scenario=%s AND event_key LIKE 'DEMO-%%' LIMIT 1", sid):
+                raise Skip(f"Already done: step {sid} has already been run, and running it again would remove that case. Press {OPENS_A_CASE[sid]} to continue, "
+                           f"or click Clear demo records, run the UC group, then {sid} and {OPENS_A_CASE[sid]} again")
             clear_events(cur, sid, actor)                     # this scenario's earlier events go first, so runs never pile up
             fn(k)
             res.update(status=_status(k), checks=k.checks, gaps=k.gaps)
