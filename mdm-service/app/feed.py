@@ -358,6 +358,7 @@ def respond(cur, notice_id: int, outcome: str, reason: str | None, department_re
         reopened = _reopen(cur, n, reason, actor)
         cur.execute("UPDATE mdm.dept_response SET reopened_proposal=%s WHERE id=%s", (reopened, notice_id))
     if outcome == "APPLIED":
+        _approve_applied_ration_card(cur, n, actor)
         _simulate_pds_load(cur, n, actor)
     exchange.ledger(cur, "EVENT", n["system"], actor, n["purpose"], n["person_id"], None, f"department response: {outcome.lower()}", "ANSWERED",
                     {"notice": notice_id, "outcome": outcome, "route": route, "department_ref": ref})
@@ -367,6 +368,24 @@ def respond(cur, notice_id: int, outcome: str, reason: str | None, department_re
     cur.execute("SELECT * FROM mdm.dept_response WHERE id=%s", (notice_id,))
     return {**_brief(cur.fetchone()), "reopened_proposal": reopened}
 
+
+def _approve_applied_ration_card(cur, n: dict, actor: str):
+    """When the ration card department answers APPLIED for a birth, the child has been added to the family's card, which is what the proposal
+    "Add to ration card" asked for. If an officer has not decided that proposal yet, it is approved now, by this answer, so the parents are
+    recorded and the mother and father show as linked. The audit log names the department answer as the approver."""
+    if n["system"] != "pds" or n["purpose"] != "BIRTH_PDS" or not n.get("event_id"):
+        return
+    cur.execute("SELECT id FROM mdm.proposal WHERE event_id=%s AND kind='ADD_TO_RATION_CARD' AND status='PROPOSED' ORDER BY id LIMIT 1", (n["event_id"],))
+    pr = cur.fetchone()
+    if not pr:
+        return
+    from . import events
+    cur.execute("SAVEPOINT approve_applied")
+    try:
+        events.decide_proposal(cur, pr["id"], "APPROVE", {}, actor, "Approved by the department's own answer: Civil supplies applied the addition to the ration card")
+        cur.execute("RELEASE SAVEPOINT approve_applied")
+    except Refused:
+        cur.execute("ROLLBACK TO SAVEPOINT approve_applied")      # a consent still waiting, or a held match: leave it for an officer
 
 def _simulate_pds_load(cur, n: dict, actor: str):
     """Demonstration only (SIMULATE_DEPT_LOAD, on by default in this proof of concept; set it to 'false' to turn it off).
